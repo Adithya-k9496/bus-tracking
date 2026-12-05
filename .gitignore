@@ -1,0 +1,18 @@
+# Python virtual environments (too large for GitHub)
+ml_eta/.venv/
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Office temporary lock files & OS metadata
+~$*.docx
+~$*.xlsx
+.DS_Store
+Thumbs.db

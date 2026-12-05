@@ -1,0 +1,150 @@
+{
+  "selected_method": "random_forest",
+  "dataset_summary": {
+    "total_samples": 49088,
+    "real_samples": 9426,
+    "simulated_samples": 39662,
+    "train_samples": 40275,
+    "test_samples": 8813,
+    "train_trips": 47,
+    "test_trips": 12
+  },
+  "held_out_trip_evaluation": {
+    "overall": {
+      "random_forest": {
+        "count": 8813,
+        "mae_min": 1.2947,
+        "rmse_min": 2.212
+      },
+      "conventional": {
+        "count": 8813,
+        "mae_min": 7.1268,
+        "rmse_min": 25.1322
+      }
+    },
+    "nearby_stops_le_2km": {
+      "random_forest": {
+        "count": 2809,
+        "mae_min": 0.3927,
+        "rmse_min": 0.6671
+      },
+      "conventional": {
+        "count": 2809,
+        "mae_min": 1.6108,
+        "rmse_min": 3.9214
+      }
+    },
+    "distant_stops_gt_2km": {
+      "random_forest": {
+        "count": 6004,
+        "mae_min": 1.7168,
+        "rmse_min": 2.6408
+      },
+      "conventional": {
+        "count": 6004,
+        "mae_min": 9.7075,
+        "rmse_min": 30.3305
+      }
+    },
+    "by_route": {
+      "route_chittur_hajimahal": {
+        "random_forest": {
+          "count": 1668,
+          "mae_min": 1.0712,
+          "rmse_min": 1.6462
+        },
+        "conventional": {
+          "count": 1668,
+          "mae_min": 6.7123,
+          "rmse_min": 16.4764
+        }
+      },
+      "route_puthunagaram_chittur": {
+        "random_forest": {
+          "count": 3217,
+          "mae_min": 1.2501,
+          "rmse_min": 2.186
+        },
+        "conventional": {
+          "count": 3217,
+          "mae_min": 4.888,
+          "rmse_min": 12.3237
+        }
+      },
+      "route_yuvakshetra_1": {
+        "random_forest": {
+          "count": 3928,
+          "mae_min": 1.4262,
+          "rmse_min": 2.4317
+        },
+        "conventional": {
+          "count": 3928,
+          "mae_min": 9.1364,
+          "rmse_min": 34.3144
+        }
+      }
+    }
+  },
+  "real_only_leave_one_route_out": {
+    "overall": {
+      "random_forest": {
+        "count": 9426,
+        "mae_min": 2.5624,
+        "rmse_min": 5.6775
+      },
+      "conventional": {
+        "count": 9426,
+        "mae_min": 6.2855,
+        "rmse_min": 25.9877
+      }
+    },
+    "folds": [
+      {
+        "held_out_route": "route_chittur_hajimahal",
+        "random_forest": {
+          "count": 1118,
+          "mae_min": 1.4323,
+          "rmse_min": 1.7793
+        },
+        "conventional": {
+          "count": 1118,
+          "mae_min": 3.9441,
+          "rmse_min": 11.6177
+        }
+      },
+      {
+        "held_out_route": "route_puthunagaram_chittur",
+        "random_forest": {
+          "count": 4264,
+          "mae_min": 1.2227,
+          "rmse_min": 1.5668
+        },
+        "conventional": {
+          "count": 4264,
+          "mae_min": 4.7492,
+          "rmse_min": 13.1535
+        }
+      },
+      {
+        "held_out_route": "route_yuvakshetra_1",
+        "random_forest": {
+          "count": 4044,
+          "mae_min": 4.2873,
+          "rmse_min": 8.4658
+        },
+        "conventional": {
+          "count": 4044,
+          "mae_min": 8.5527,
+          "rmse_min": 36.8026
+        }
+      }
+    ]
+  },
+  "feature_importances": {
+    "remaining_distance_km": 0.003,
+    "current_speed_kmh": 0.0049,
+    "time_of_day_min": 0.0146,
+    "day_of_week": 0.0147,
+    "historical_travel_duration_min": 0.9628
+  }
+}

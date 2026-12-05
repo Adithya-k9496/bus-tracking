@@ -1,0 +1,54 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "ML: Preprocess GPS Data",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ml_eta.preprocess",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ML: Train & Evaluate ETA Model",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ml_eta.train_eval",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ML: Daily Update & Retrain All",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ml_eta.retrain_daily",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ML: Show Route Stops & ETA (Terminal)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ml_eta.show_stops",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ML: Start FastAPI ETA Server",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "ml_eta.api:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--reload"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

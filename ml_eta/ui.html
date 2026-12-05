@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Bus Live Tracker — ML ETA + OpenStreetMap + Socket.IO</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #142033;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --gray-soft: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pill-blue { background: var(--primary-soft); color: var(--primary); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-gray { background: var(--gray-soft); color: var(--muted); }
+    .btn-link {
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--gray-soft); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+    .driver-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 780px) {
+      .controls-grid, .driver-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    select, input[type="time"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .replay-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--gray-soft); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-green {
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+    .btn-green:hover { background: #15803d; }
+    .btn-red {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-active {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: #fcd34d;
+    }
+    .scenario-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .ping-meta {
+      margin-left: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+    .helper-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 800px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    #map {
+      width: 100%;
+      height: 390px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .bus-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th {
+      text-align: left;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-departed td { color: var(--muted); }
+    tr.row-approaching { background: #eff6ff; font-weight: 600; }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .dot-departed { background: #22c55e; }
+    .dot-approaching { background: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2); }
+    .dot-upcoming { background: #cbd5e1; }
+    .dot-not_served { background: #ef4444; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Smart Bus Live Tracker &amp; ML ETA</h1>
+        <p>Live GPS location sharing via Socket.IO + OpenStreetMap (Leaflet) + Random Forest ETA</p>
+      </div>
+      <div class="header-actions">
+        <span id="socketBadge" class="pill pill-amber">Socket.IO: Connecting...</span>
+        <span id="healthBadge" class="pill pill-blue">Loading model...</span>
+        <a class="btn-link" href="/docs" target="_blank">API Docs</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="mode-tabs">
+        <button id="tabReplay" class="tab-btn active" type="button">GPS Log Replay</button>
+        <button id="tabPassenger" class="tab-btn" type="button">Passenger Live Map (Socket.IO)</button>
+        <button id="tabDriver" class="tab-btn" type="button">Driver Live GPS Share (Socket.IO)</button>
+      </div>
+
+      <!-- TAB 1: GPS LOG REPLAY -->
+      <div id="panelReplay">
+        <div class="controls-grid">
+          <div>
+            <label for="logSelect">Select GPS Logger Data</label>
+            <select id="logSelect"></select>
+          </div>
+          <div>
+            <label for="depTimeInput">Trip Scheduled Departure (IST)</label>
+            <input id="depTimeInput" type="time" value="08:07" />
+          </div>
+        </div>
+
+        <div class="replay-bar">
+          <div class="slider-row">
+            <button id="playBtn" class="btn btn-primary" type="button">Play Replay</button>
+            <input id="pointSlider" type="range" min="0" max="0" value="0" />
+            <span id="progressLabel" class="pill pill-gray">0%</span>
+          </div>
+          <div class="scenario-row">
+            <button id="btnNormal" class="btn btn-active" type="button">Recorded GPS Speed</button>
+            <button id="btnStopped" class="btn" type="button">Simulate Traffic Stop (0 km/h)</button>
+            <button id="btnBadGps" class="btn" type="button">Simulate Weak GPS (80m)</button>
+            <span id="pingMeta" class="ping-meta"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PASSENGER LIVE SOCKET.IO TRACKER -->
+      <div id="panelPassenger" class="hidden">
+        <div class="controls-grid">
+          <div>
+            <label for="passengerRouteSelect">Select Route to Track Live</label>
+            <select id="passengerRouteSelect"></select>
+          </div>
+          <div>
+            <span id="passengerStatusPill" class="pill pill-gray">Waiting for live driver GPS...</span>
+          </div>
+        </div>
+        <div class="helper-note">
+          Opens a live Socket.IO subscription (<code>passenger:join</code>) for the selected route.
+          Open a second browser tab in <strong>Driver Live GPS Share</strong> mode to watch the bus move live on OpenStreetMap!
+        </div>
+      </div>
+
+      <!-- TAB 3: DRIVER LIVE GPS SHARE -->
+      <div id="panelDriver" class="hidden">
+        <div class="driver-grid">
+          <div>
+            <label for="driverRouteSelect">Assigned Route</label>
+            <select id="driverRouteSelect"></select>
+          </div>
+          <div>
+            <label for="driverBusId">Bus ID</label>
+            <input id="driverBusId" type="text" value="bus_live_1" />
+          </div>
+          <div>
+            <label for="driverDepInput">Departure (IST)</label>
+            <input id="driverDepInput" type="time" value="08:07" />
+          </div>
+        </div>
+        <div class="scenario-row">
+          <button id="btnStartPhoneGps" class="btn btn-green" type="button">Start Live Phone/Browser GPS</button>
+          <button id="btnStartSimBroadcast" class="btn btn-primary" type="button">Broadcast Test Trip Stream</button>
+          <button id="btnEndDriverTrip" class="btn btn-red" type="button" disabled>End Trip</button>
+          <label class="checkbox-inline">
+            <input id="chkSaveTraining" type="checkbox" />
+            Save live trip to <code>daily_gps_logs/</code> on End Trip
+          </label>
+          <span id="driverStatusMeta" class="ping-meta">Idle — ready to start trip</span>
+        </div>
+        <div class="helper-note">
+          <strong>3 ways to send live locations:</strong> (1) Click <em>Start Live Phone/Browser GPS</em> on mobile/localhost,
+          (2) Click <em>Broadcast Test Trip Stream</em> to stream real GPS coordinates over Socket.IO to all Passenger tabs, or
+          (3) <strong>Click anywhere on the OpenStreetMap below</strong> while in Driver mode to send a live ping at that coordinate.
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAFLET + OPENSTREETMAP LIVE MAP -->
+    <div class="card">
+      <div class="section-head">
+        <h2 id="mapTitle">Live Route Map (Leaflet + OpenStreetMap)</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btnCenterBus" class="btn" type="button">Fit Route / Bus</button>
+          <span id="mapCoordsPill" class="pill pill-gray">No live coordinates yet</span>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div class="map-legend">
+        <span><strong>Legend:</strong></span>
+        <span>&#128309; Bus (Live GPS)</span>
+        <span style="color:#16a34a;">&#9679; Departed Stop</span>
+        <span style="color:#2563eb;">&#9679; Approaching Stop</span>
+        <span style="color:#64748b;">&#9679; Upcoming Stop</span>
+        <span style="color:#dc2626;">&#9679; Not Served (Diversion)</span>
+        <span>| Tiles: OpenStreetMap (no API key required)</span>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Next Stop</div>
+        <div id="sumNextStop" class="stat-value">—</div>
+        <div id="sumRouteProgress" class="stat-sub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Live ETA &amp; Arrival</div>
+        <div id="sumEta" class="stat-value">—</div>
+        <div id="sumExpected" class="stat-sub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Schedule Status</div>
+        <div id="sumDelay" class="stat-value">—</div>
+        <div id="sumTimestamp" class="stat-sub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Speed &amp; Engine</div>
+        <div id="sumSpeed" class="stat-value">—</div>
+        <div id="sumMethod" class="stat-sub">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2 id="timelineTitle">Stop-by-Stop Live Timetable</h2>
+        <span id="routeAvgPill" class="pill pill-gray">Avg Speed: —</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stop</th>
+              <th>Status</th>
+              <th>Dist (km)</th>
+              <th>Remaining</th>
+              <th>Live ETA</th>
+              <th>Scheduled</th>
+              <th>Expected</th>
+              <th>Usually Arrives</th>
+              <th>Delay</th>
+            </tr>
+          </thead>
+          <tbody id="stopsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>Model Evaluation Summary (Random Forest vs Conventional ETA)</h2>
+        <span id="selectedModelPill" class="pill pill-green">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluation Benchmark</th>
+              <th>Samples</th>
+              <th>Random Forest MAE</th>
+              <th>Conventional MAE</th>
+              <th>Random Forest RMSE</th>
+              <th>Conventional RMSE</th>
+            </tr>
+          </thead>
+          <tbody id="metricsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+  <script>
+    const tabReplay = document.getElementById("tabReplay");
+    const tabPassenger = document.getElementById("tabPassenger");
+    const tabDriver = document.getElementById("tabDriver");
+    const panelReplay = document.getElementById("panelReplay");
+    const panelPassenger = document.getElementById("panelPassenger");
+    const panelDriver = document.getElementById("panelDriver");
+
+    const logSelect = document.getElementById("logSelect");
+    const depTimeInput = document.getElementById("depTimeInput");
+    const pointSlider = document.getElementById("pointSlider");
+    const progressLabel = document.getElementById("progressLabel");
+    const playBtn = document.getElementById("playBtn");
+    const pingMeta = document.getElementById("pingMeta");
+    const btnNormal = document.getElementById("btnNormal");
+    const btnStopped = document.getElementById("btnStopped");
+    const btnBadGps = document.getElementById("btnBadGps");
+
+    const passengerRouteSelect = document.getElementById("passengerRouteSelect");
+    const passengerStatusPill = document.getElementById("passengerStatusPill");
+
+    const driverRouteSelect = document.getElementById("driverRouteSelect");
+    const driverBusId = document.getElementById("driverBusId");
+    const driverDepInput = document.getElementById("driverDepInput");
+    const btnStartPhoneGps = document.getElementById("btnStartPhoneGps");
+    const btnStartSimBroadcast = document.getElementById("btnStartSimBroadcast");
+    const btnEndDriverTrip = document.getElementById("btnEndDriverTrip");
+    const chkSaveTraining = document.getElementById("chkSaveTraining");
+    const driverStatusMeta = document.getElementById("driverStatusMeta");
+
+    const socketBadge = document.getElementById("socketBadge");
+    const mapTitle = document.getElementById("mapTitle");
+    const mapCoordsPill = document.getElementById("mapCoordsPill");
+    const btnCenterBus = document.getElementById("btnCenterBus");
+
+    let activeTab = "replay"; // replay | passenger | driver
+    let routesList = [];
+    let routeMapCache = {};
+    let gpsLogs = [];
+    let replayPoints = [];
+    let simMode = "normal";
+    let playTimer = null;
+
+    // Socket.IO + Driver live state
+    let socket = null;
+    let joinedPassengerRoute = null;
+    let watchId = null;
+    let simBroadcastTimer = null;
+    let driverTripActive = false;
+
+    // Leaflet map objects
+    let map = null;
+    let routeLineLayer = null;
+    let stopsLayer = null;
+    let busMarker = null;
+    let currentMapRouteId = null;
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("map").innerHTML =
+          '<div style="padding:20px;color:#64748b;">Map preview unavailable offline (Leaflet CDN not reachable).</div>';
+        return;
+      }
+      map = L.map("map").setView([10.72, 76.72], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+      stopsLayer = L.layerGroup().addTo(map);
+
+      map.on("click", (ev) => {
+        if (activeTab !== "driver") return;
+        const routeId = driverRouteSelect.value;
+        if (!routeId) return;
+        sendDriverLocationPing({
+          route_id: routeId,
+          bus_id: driverBusId.value.trim() || "bus_live_1",
+          lat: ev.latlng.lat,
+          lon: ev.latlng.lng,
+          speed_kmh: 28.0,
+          accuracy_m: 5.0,
+          timestamp: new Date().toISOString(),
+          scheduled_departure_ist: driverDepInput.value || undefined,
+          allow_backward: true,
+        });
+      });
+    }
+
+    async function loadRouteGeometry(routeId, fitBounds = true) {
+      if (!routeId || typeof L === "undefined" || !map) return null;
+      if (!routeMapCache[routeId]) {
+        const res = await fetch(`/routes/${encodeURIComponent(routeId)}/map`);
+        if (!res.ok) return null;
+        routeMapCache[routeId] = await res.json();
+      }
+      const data = routeMapCache[routeId];
+      if (currentMapRouteId !== routeId) {
+        if (routeLineLayer) map.removeLayer(routeLineLayer);
+        routeLineLayer = L.polyline(data.polyline, {
+          color: "#2563eb",
+          weight: 5,
+          opacity: 0.72,
+        }).addTo(map);
+        currentMapRouteId = routeId;
+        mapTitle.textContent = `Live Map — ${data.route_name}`;
+        renderStopMarkers(data.stops || []);
+        if (fitBounds && data.polyline.length > 0) {
+          map.fitBounds(routeLineLayer.getBounds(), { padding: [24, 24] });
+        }
+      }
+      return data;
+    }
+
+    function stopColor(status) {
+      if (status === "departed") return "#16a34a";
+      if (status === "approaching") return "#2563eb";
+      if (status === "not_served") return "#dc2626";
+      return "#64748b";
+    }
+
+    function renderStopMarkers(stops) {
+      if (!stopsLayer || typeof L === "undefined") return;
+      stopsLayer.clearLayers();
+      stops.forEach((s) => {
+        const color = stopColor(s.status);
+        const radius = s.status === "approaching" ? 9 : 6;
+        const marker = L.circleMarker([s.lat, s.lon], {
+          radius,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.95,
+        });
+        const etaLine =
+          s.status === "departed"
+            ? "Departed"
+            : s.eta_minutes !== undefined && s.eta_minutes !== null
+            ? `ETA: <strong>${Math.round(s.eta_minutes)} min</strong> (${s.expected_arrival_time})`
+            : `Dist: ${Number(s.distance_from_start_km || 0).toFixed(2)} km`;
+        marker.bindPopup(
+          `<strong>${s.stop_name}</strong><br/>${etaLine}` +
+            (s.scheduled_time ? `<br/>Sched: ${s.scheduled_time}` : "") +
+            (s.usual_window ? `<br/>Usually: ${s.usual_window}` : "")
+        );
+        marker.addTo(stopsLayer);
+      });
+    }
+
+    function updateBusMarker(lat, lon, out) {
+      if (!map || typeof L === "undefined" || lat === undefined || lon === undefined) return;
+      const icon = L.divIcon({
+        className: "",
+        html: '<div class="bus-pin">B</div>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+      const speed = out && out.current_speed_kmh !== undefined ? `${out.current_speed_kmh.toFixed(1)} km/h` : "";
+      const nextStop = out && out.next_stop_name ? `${out.next_stop_name} (${Math.round(out.next_stop_eta_min || 0)}m)` : "Trip End";
+      const popupHtml = `<strong>Bus Live Location</strong><br/>Next: ${nextStop}<br/>Speed: ${speed}`;
+
+      if (!busMarker) {
+        busMarker = L.marker([lat, lon], { icon, zIndexOffset: 1000 }).addTo(map);
+      } else {
+        busMarker.setLatLng([lat, lon]);
+      }
+      busMarker.bindPopup(popupHtml);
+      mapCoordsPill.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    }
+
+    function initSocket() {
+      if (typeof io === "undefined") {
+        socketBadge.textContent = "Socket.IO: Offline";
+        socketBadge.className = "pill pill-gray";
+        return;
+      }
+      socket = io({ transports: ["websocket", "polling"] });
+
+      socket.on("connect", () => {
+        socketBadge.textContent = "Socket.IO: Connected";
+        socketBadge.className = "pill pill-green";
+        if (activeTab === "passenger" && passengerRouteSelect.value) {
+          joinPassengerRoute(passengerRouteSelect.value);
+        }
+      });
+
+      socket.on("disconnect", () => {
+        socketBadge.textContent = "Socket.IO: Disconnected";
+        socketBadge.className = "pill pill-red";
+      });
+
+      socket.on("bus:trip_status", (evt) => {
+        if (activeTab === "passenger" && evt.route_id === passengerRouteSelect.value) {
+          passengerStatusPill.textContent =
+            evt.status === "started"
+              ? `Live trip active (${evt.bus_id})`
+              : `Trip ended (${evt.bus_id})`;
+          passengerStatusPill.className = "pill " + (evt.status === "started" ? "pill-green" : "pill-gray");
+        }
+      });
+
+      socket.on("bus:eta_update", async (out) => {
+        if (activeTab === "passenger" && out.route_id === passengerRouteSelect.value) {
+          passengerStatusPill.textContent = `Live GPS (${out.bus_id || "bus"}) @ ${out.current_speed_kmh.toFixed(1)} km/h`;
+          passengerStatusPill.className = "pill pill-green";
+          await renderPrediction(out, out.lat, out.lon);
+        } else if (activeTab === "driver" && out.route_id === driverRouteSelect.value) {
+          await renderPrediction(out, out.lat, out.lon);
+        }
+      });
+    }
+
+    function joinPassengerRoute(routeId) {
+      if (!socket || !socket.connected || !routeId) return;
+      if (joinedPassengerRoute && joinedPassengerRoute !== routeId) {
+        socket.emit("passenger:leave", { route_id: joinedPassengerRoute });
+      }
+      joinedPassengerRoute = routeId;
+      passengerStatusPill.textContent = "Listening for live driver GPS...";
+      passengerStatusPill.className = "pill pill-amber";
+      socket.emit("passenger:join", { route_id: routeId });
+    }
+
+    async function switchTab(tab) {
+      activeTab = tab;
+      tabReplay.classList.toggle("active", tab === "replay");
+      tabPassenger.classList.toggle("active", tab === "passenger");
+      tabDriver.classList.toggle("active", tab === "driver");
+
+      panelReplay.classList.toggle("hidden", tab !== "replay");
+      panelPassenger.classList.toggle("hidden", tab !== "passenger");
+      panelDriver.classList.toggle("hidden", tab !== "driver");
+
+      if (tab === "replay") {
+        await predictCurrentPoint();
+      } else if (tab === "passenger") {
+        stopReplay();
+        const rid = passengerRouteSelect.value;
+        await loadRouteGeometry(rid, true);
+        const schRes = await fetch(`/routes/${encodeURIComponent(rid)}/schedule`);
+        if (schRes.ok) {
+          const sch = await schRes.json();
+          renderSchedulePlaceholder(sch);
+        }
+        joinPassengerRoute(rid);
+      } else if (tab === "driver") {
+        stopReplay();
+        const rid = driverRouteSelect.value;
+        const routeObj = routesList.find((r) => r.route_id === rid);
+        if (routeObj) driverDepInput.value = routeObj.scheduled_departure_ist || "08:07";
+        await loadRouteGeometry(rid, true);
+      }
+    }
+
+    function statusBadge(status) {
+      if (status === "departed") return '<span class="pill pill-green">Departed</span>';
+      if (status === "approaching") return '<span class="pill pill-blue">Approaching</span>';
+      if (status === "not_served") return '<span class="pill pill-red">Not Served</span>';
+      return '<span class="pill pill-gray">Upcoming</span>';
+    }
+
+    function delayBadge(delayStatus, status) {
+      if (status === "departed") return '<span class="pill pill-gray">Passed</span>';
+      if (!delayStatus) return "—";
+      if (delayStatus === "On Time") return `<span class="pill pill-green">${delayStatus}</span>`;
+      if (delayStatus.startsWith("Early")) return `<span class="pill pill-blue">${delayStatus}</span>`;
+      if (delayStatus.startsWith("Delayed")) return `<span class="pill pill-amber">${delayStatus}</span>`;
+      return `<span class="pill pill-gray">${delayStatus}</span>`;
+    }
+
+    function setSimMode(mode) {
+      simMode = mode;
+      btnNormal.classList.toggle("btn-active", mode === "normal");
+      btnStopped.classList.toggle("btn-active", mode === "stopped");
+      btnBadGps.classList.toggle("btn-active", mode === "bad_gps");
+      predictCurrentPoint();
+    }
+
+    async function loadHealthMetricsAndRoutes() {
+      const [hRes, rRes, mRes] = await Promise.all([
+        fetch("/health"),
+        fetch("/routes"),
+        fetch("/model-metrics"),
+      ]);
+      const h = await hRes.json();
+      const hb = document.getElementById("healthBadge");
+      hb.textContent = h.model_loaded
+        ? `ML Ready (${h.routes_loaded} routes)`
+        : "Conventional Fallback";
+      hb.className = "pill " + (h.model_loaded ? "pill-green" : "pill-amber");
+
+      if (rRes.ok) {
+        const rData = await rRes.json();
+        routesList = rData.routes || [];
+        const optionsHtml = routesList
+          .map((r) => `<option value="${r.route_id}">${r.route_name} (${r.stop_count} stops)</option>`)
+          .join("");
+        passengerRouteSelect.innerHTML = optionsHtml;
+        driverRouteSelect.innerHTML = optionsHtml;
+      }
+
+      if (mRes.ok) {
+        const m = await mRes.json();
+        document.getElementById("selectedModelPill").textContent =
+          "Selected: " + (m.selected_method === "random_forest" ? "Random Forest ML" : "Conventional");
+
+        const ho = m.held_out_trip_evaluation;
+        const loro = m.real_only_leave_one_route_out.overall;
+        const rows = [
+          ["Held-Out Trips (Overall)", ho.overall],
+          ["Nearby Stops (<= 2.0 km)", ho.nearby_stops_le_2km],
+          ["Distant Stops (> 2.0 km)", ho.distant_stops_gt_2km],
+          ["Real-Only Leave-One-Route-Out", loro],
+        ];
+        document.getElementById("metricsBody").innerHTML = rows
+          .map(([label, d]) => `
+            <tr>
+              <td><strong>${label}</strong></td>
+              <td>${d.random_forest.count}</td>
+              <td><strong>${d.random_forest.mae_min.toFixed(2)} min</strong></td>
+              <td>${d.conventional.mae_min.toFixed(2)} min</td>
+              <td><strong>${d.random_forest.rmse_min.toFixed(2)} min</strong></td>
+              <td>${d.conventional.rmse_min.toFixed(2)} min</td>
+            </tr>
+          `)
+          .join("");
+      }
+    }
+
+    async function loadGpsLogs() {
+      const res = await fetch("/gps-logs");
+      const data = await res.json();
+      gpsLogs = data.logs || [];
+      logSelect.innerHTML = gpsLogs
+        .map((item, idx) => {
+          const tag = item.source === "daily" ? "Daily Log" : "Primary Log";
+          return `<option value="${idx}">${item.route_name} — ${item.filename} (${tag})</option>`;
+        })
+        .join("");
+      if (gpsLogs.length > 0) {
+        await selectLog(0);
+      }
+    }
+
+    async function selectLog(index) {
+      stopReplay();
+      const chosen = gpsLogs[index];
+      if (!chosen) return;
+
+      depTimeInput.value = chosen.scheduled_departure_ist || "08:07";
+      await loadRouteGeometry(chosen.route_id, true);
+
+      const url = `/gps-logs/${encodeURIComponent(chosen.route_id)}/replay?filename=${encodeURIComponent(chosen.filename)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      replayPoints = data.points || [];
+
+      pointSlider.min = 0;
+      pointSlider.max = Math.max(0, replayPoints.length - 1);
+      pointSlider.value = Math.floor(replayPoints.length / 3);
+      await predictCurrentPoint();
+    }
+
+    async function predictCurrentPoint() {
+      const chosen = gpsLogs[Number(logSelect.value)];
+      const pt = replayPoints[Number(pointSlider.value)];
+      if (!chosen || !pt) return;
+
+      progressLabel.textContent = `${pt.progress_pct}%`;
+
+      let speedKmh = pt.speed_kmh;
+      let accuracyM = pt.accuracy_m;
+      if (simMode === "stopped") speedKmh = 0.0;
+      if (simMode === "bad_gps") accuracyM = 80.0;
+
+      pingMeta.textContent = `GPS Time: ${pt.timestamp_ist.slice(11, 19)} IST | Accuracy: ${accuracyM.toFixed(1)} m`;
+
+      const res = await fetch("/predict-eta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          route_id: chosen.route_id,
+          lat: pt.lat,
+          lon: pt.lon,
+          speed_kmh: speedKmh,
+          timestamp: pt.timestamp_ist,
+          accuracy_m: accuracyM,
+          scheduled_departure_ist: depTimeInput.value || chosen.scheduled_departure_ist,
+        }),
+      });
+      const out = await res.json();
+      await renderPrediction(out, pt.lat, pt.lon);
+    }
+
+    function renderSchedulePlaceholder(sch) {
+      document.getElementById("sumNextStop").textContent = "Waiting for bus...";
+      document.getElementById("sumRouteProgress").textContent = `${sch.total_distance_km.toFixed(2)} km total route`;
+      document.getElementById("sumEta").textContent = "—";
+      document.getElementById("sumExpected").textContent = `Schedule departure ${sch.scheduled_departure_ist} IST`;
+      document.getElementById("sumDelay").textContent = "—";
+      document.getElementById("sumTimestamp").textContent = "No live pings yet";
+      document.getElementById("sumSpeed").textContent = "—";
+      document.getElementById("sumMethod").textContent = "Socket.IO Idle";
+      document.getElementById("timelineTitle").textContent = `${sch.route_name} — Route Schedule`;
+      document.getElementById("routeAvgPill").textContent = `Route Avg: ${sch.observed_avg_speed_kmh} km/h`;
+
+      document.getElementById("stopsBody").innerHTML = (sch.stops || [])
+        .map(
+          (s) => `
+          <tr>
+            <td><span class="dot dot-upcoming"></span>${s.stop_name}</td>
+            <td>${statusBadge("upcoming")}</td>
+            <td>${s.distance_from_start_km.toFixed(2)} km</td>
+            <td>—</td>
+            <td>—</td>
+            <td>${s.scheduled_time || "—"}</td>
+            <td>—</td>
+            <td>${s.usual_window || s.usual_arrival_time || "—"}</td>
+            <td>—</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    async function renderPrediction(out, lat, lon) {
+      await loadRouteGeometry(out.route_id, false);
+      if (lat !== undefined && lon !== undefined) {
+        updateBusMarker(lat, lon, out);
+      }
+      renderStopMarkers(out.stops || []);
+
+      document.getElementById("sumNextStop").textContent = out.next_stop_name || "Trip Completed";
+      document.getElementById("sumRouteProgress").textContent =
+        `${out.current_route_km.toFixed(2)} / ${out.total_route_km.toFixed(2)} km covered`;
+
+      document.getElementById("sumEta").textContent =
+        out.next_stop_eta_min !== null ? `${Math.round(out.next_stop_eta_min)} min` : "Arrived";
+      document.getElementById("sumExpected").textContent =
+        out.next_stop_expected_arrival ? `Expected at ${out.next_stop_expected_arrival}` : "End of route";
+
+      document.getElementById("sumDelay").innerHTML = delayBadge(out.overall_delay_status, "upcoming");
+      document.getElementById("sumTimestamp").textContent =
+        `Departure anchor: ${out.scheduled_departure_ist} IST`;
+
+      document.getElementById("sumSpeed").textContent = `${out.current_speed_kmh.toFixed(1)} km/h`;
+      const methodText =
+        out.method_used === "random_forest"
+          ? "Random Forest ML"
+          : `Conventional Fallback (${out.fallback_reason || "safe"})`;
+      document.getElementById("sumMethod").textContent = methodText;
+
+      document.getElementById("timelineTitle").textContent = `${out.route_name} — Live Timetable`;
+      document.getElementById("routeAvgPill").textContent = `Route Avg: ${out.route_avg_speed_kmh} km/h`;
+
+      const tbody = document.getElementById("stopsBody");
+      tbody.innerHTML = (out.stops || [])
+        .map((s) => {
+          const rowClass =
+            s.status === "departed"
+              ? "row-departed"
+              : s.status === "approaching"
+              ? "row-approaching"
+              : "";
+          const remText = s.remaining_distance_km !== null ? `${s.remaining_distance_km.toFixed(2)} km` : "—";
+          const etaText =
+            s.status === "departed"
+              ? "Passed"
+              : s.eta_minutes !== null
+              ? `${Math.round(s.eta_minutes)} min`
+              : "—";
+          return `
+            <tr class="${rowClass}">
+              <td><span class="dot dot-${s.status}"></span>${s.stop_name}</td>
+              <td>${statusBadge(s.status)}</td>
+              <td>${s.distance_from_start_km.toFixed(2)} km</td>
+              <td>${remText}</td>
+              <td><strong>${etaText}</strong></td>
+              <td>${s.scheduled_time || "—"}</td>
+              <td><strong>${s.expected_arrival_time || "—"}</strong></td>
+              <td>${s.usual_window || s.usual_arrival_time || "—"}</td>
+              <td>${delayBadge(s.delay_status, s.status)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function sendDriverLocationPing(payload) {
+      driverStatusMeta.textContent =
+        `Broadcasting (${payload.lat.toFixed(4)}, ${payload.lon.toFixed(4)}) @ ${Number(payload.speed_kmh || 0).toFixed(1)} km/h`;
+      if (socket && socket.connected) {
+        socket.emit("driver:location", payload);
+      } else {
+        fetch("/live/location", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then((r) => r.json())
+          .then((out) => renderPrediction(out, payload.lat, payload.lon));
+      }
+    }
+
+    function stopDriverStreaming() {
+      if (watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      if (simBroadcastTimer) {
+        clearInterval(simBroadcastTimer);
+        simBroadcastTimer = null;
+      }
+    }
+
+    function startDriverTripSession() {
+      const routeId = driverRouteSelect.value;
+      const busId = driverBusId.value.trim() || "bus_live_1";
+      driverTripActive = true;
+      btnEndDriverTrip.disabled = false;
+      if (socket && socket.connected) {
+        socket.emit("driver:start_trip", {
+          route_id: routeId,
+          bus_id: busId,
+          scheduled_departure_ist: driverDepInput.value || undefined,
+          record_for_training: chkSaveTraining.checked,
+        });
+      }
+    }
+
+    btnStartPhoneGps.addEventListener("click", () => {
+      stopDriverStreaming();
+      if (!navigator.geolocation) {
+        driverStatusMeta.textContent = "Browser Geolocation API not available — use Test Trip Stream or click map.";
+        return;
+      }
+      startDriverTripSession();
+      driverStatusMeta.textContent = "Requesting live GPS permission...";
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const c = pos.coords;
+          sendDriverLocationPing({
+            route_id: driverRouteSelect.value,
+            bus_id: driverBusId.value.trim() || "bus_live_1",
+            lat: c.latitude,
+            lon: c.longitude,
+            speed_kmh: c.speed !== null && !Number.isNaN(c.speed) ? Math.max(0, c.speed * 3.6) : 0.0,
+            accuracy_m: c.accuracy || 10.0,
+            timestamp: new Date(pos.timestamp).toISOString(),
+            scheduled_departure_ist: driverDepInput.value || undefined,
+            record_for_training: chkSaveTraining.checked,
+          });
+        },
+        (err) => {
+          driverStatusMeta.textContent = `GPS blocked/unavailable (${err.message}). Use Test Trip Stream or click map.`;
+        },
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+      );
+    });
+
+    btnStartSimBroadcast.addEventListener("click", async () => {
+      stopDriverStreaming();
+      const routeId = driverRouteSelect.value;
+      if (!routeId) return;
+      startDriverTripSession();
+      const res = await fetch(`/gps-logs/${encodeURIComponent(routeId)}/replay?samples=30`);
+      const data = await res.json();
+      const pts = data.points || [];
+      if (!pts.length) return;
+      let idx = 0;
+
+      const pushNext = () => {
+        const pt = pts[idx];
+        sendDriverLocationPing({
+          route_id: routeId,
+          bus_id: driverBusId.value.trim() || "bus_live_1",
+          lat: pt.lat,
+          lon: pt.lon,
+          speed_kmh: pt.speed_kmh,
+          accuracy_m: pt.accuracy_m,
+          timestamp: pt.timestamp_ist,
+          scheduled_departure_ist: driverDepInput.value || undefined,
+          allow_backward: idx === 0,
+          record_for_training: chkSaveTraining.checked,
+        });
+        idx = (idx + 1) % pts.length;
+      };
+
+      pushNext();
+      simBroadcastTimer = setInterval(pushNext, 1300);
+    });
+
+    btnEndDriverTrip.addEventListener("click", () => {
+      stopDriverStreaming();
+      const routeId = driverRouteSelect.value;
+      const busId = driverBusId.value.trim() || "bus_live_1";
+      driverTripActive = false;
+      btnEndDriverTrip.disabled = true;
+      if (socket && socket.connected) {
+        socket.emit(
+          "driver:end_trip",
+          {
+            route_id: routeId,
+            bus_id: busId,
+            save_to_daily_logs: chkSaveTraining.checked,
+          },
+          (ack) => {
+            driverStatusMeta.textContent =
+              ack && ack.saved_log_file
+                ? `Trip ended — saved ${ack.saved_log_file} for daily retraining`
+                : "Trip ended";
+          }
+        );
+      } else {
+        driverStatusMeta.textContent = "Trip ended";
+      }
+    });
+
+    btnCenterBus.addEventListener("click", () => {
+      if (!map) return;
+      if (busMarker && routeLineLayer) {
+        const group = L.featureGroup([routeLineLayer, busMarker]);
+        map.fitBounds(group.getBounds(), { padding: [24, 24] });
+      } else if (routeLineLayer) {
+        map.fitBounds(routeLineLayer.getBounds(), { padding: [24, 24] });
+      }
+    });
+
+    function stopReplay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        playBtn.textContent = "Play Replay";
+      }
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (playTimer) {
+        stopReplay();
+        return;
+      }
+      playBtn.textContent = "Pause";
+      playTimer = setInterval(async () => {
+        let next = Number(pointSlider.value) + 1;
+        if (next > Number(pointSlider.max)) next = 0;
+        pointSlider.value = next;
+        await predictCurrentPoint();
+      }, 1200);
+    });
+
+    tabReplay.addEventListener("click", () => switchTab("replay"));
+    tabPassenger.addEventListener("click", () => switchTab("passenger"));
+    tabDriver.addEventListener("click", () => switchTab("driver"));
+
+    passengerRouteSelect.addEventListener("change", () => {
+      if (activeTab === "passenger") switchTab("passenger");
+    });
+    driverRouteSelect.addEventListener("change", () => {
+      if (activeTab === "driver") switchTab("driver");
+    });
+
+    logSelect.addEventListener("change", () => selectLog(Number(logSelect.value)));
+    depTimeInput.addEventListener("change", predictCurrentPoint);
+    pointSlider.addEventListener("input", predictCurrentPoint);
+    btnNormal.addEventListener("click", () => setSimMode("normal"));
+    btnStopped.addEventListener("click", () => setSimMode("stopped"));
+    btnBadGps.addEventListener("click", () => setSimMode("bad_gps"));
+
+    (async () => {
+      initMap();
+      initSocket();
+      await loadHealthMetricsAndRoutes();
+      await loadGpsLogs();
+    })();
+  </script>
+</body>
+</html>
