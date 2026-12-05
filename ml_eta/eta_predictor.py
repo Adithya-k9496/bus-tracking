@@ -220,6 +220,7 @@ class ETAPredictor:
         detour_polyline: Optional[Sequence[Sequence[float]]] = None,
         scheduled_departure_ist: Optional[str] = None,
         fallback_remaining_distance_km: Optional[float] = None,
+        detour_start_km: Optional[float] = None,
     ) -> Dict[str, Any]:
         """Compute railway-style ETA, expected arrival, delay, and usual times for all stops."""
         dt_ist = parse_timestamp_ist(timestamp)
@@ -280,6 +281,19 @@ class ETAPredictor:
         )
         gps_valid = gps_coords_ok and on_route_ok
 
+        # FIX 1: poor accuracy alone must not reset the bus to the route start.
+        # The position is still usable if the coordinates are valid and on-route;
+        # otherwise fall back to the last known good position (min_route_km).
+        coords_ok = is_valid_gps_point(lat, lon)
+        position_ok = coords_ok and on_route_ok
+        if position_ok:
+            position_km: Optional[float] = snapped_km
+        elif min_route_km is not None:
+            position_km = float(min_route_km)
+        else:
+            position_km = None
+        position_known = position_km is not None
+
         route_avg_speed = self._effective_route_speed(route_id, meta)
         model_available = (
             self.bundle is not None
@@ -322,6 +336,18 @@ class ETAPredictor:
         stop_calc: List[Dict[str, Any]] = []
 
         pace_lookup = self.bundle.get("pace_lookup", {}) if self.bundle else {}
+
+        # FIX 3: detour distance applies only to stops at/after the detour start.
+        # If not given, start at the first skipped stop; if still unknown, apply to all.
+        detour_from_km: Optional[float] = detour_start_km
+        if detour_from_km is None and skipped_set:
+            skipped_dists = [
+                float(s["distance_from_start_km"])
+                for s in stops_meta
+                if str(s["stop_id"]) in skipped_set
+            ]
+            if skipped_dists:
+                detour_from_km = min(skipped_dists)
 
         for idx, stop in enumerate(stops_meta):
             stop_id = str(stop["stop_id"])
@@ -367,7 +393,7 @@ class ETAPredictor:
                 continue
 
             # Determine departed vs approaching vs upcoming
-            if gps_valid and (snapped_km - stop_dist_km) > STOP_PASSED_RADIUS_KM:
+            if position_known and (position_km - stop_dist_km) > STOP_PASSED_RADIUS_KM:
                 stop_calc.append(
                     {
                         "stop_id": stop_id,
@@ -377,9 +403,9 @@ class ETAPredictor:
                         "lon": stop_lon,
                         "distance_from_start_km": round(stop_dist_km, 3),
                         "status": "departed",
-                        "remaining_distance_km": 0.0,
-                        "eta_minutes": 0.0,
-                        "expected_arrival_time": dt_ist.strftime("%H:%M"),
+                        "remaining_distance_km": None,
+                        "eta_minutes": None,
+                        "expected_arrival_time": None,
                         "scheduled_time": sched_dt.strftime("%H:%M"),
                         "usual_arrival_time": usual_dt.strftime("%H:%M"),
                         "usual_window": usual_win,
@@ -390,10 +416,13 @@ class ETAPredictor:
                 )
                 continue
 
-            base_rem_km = max(0.0, stop_dist_km - snapped_km) if gps_valid else stop_dist_km
-            rem_km = base_rem_km + detour_extra
+            base_rem_km = (
+                max(0.0, stop_dist_km - position_km) if position_known else stop_dist_km
+            )
+            apply_detour = detour_from_km is None or stop_dist_km >= detour_from_km
+            rem_km = base_rem_km + (detour_extra if apply_detour else 0.0)
 
-            if gps_valid and (direct_dist_km <= STOP_PASSED_RADIUS_KM or base_rem_km <= 0.15):
+            if position_ok and (direct_dist_km <= STOP_PASSED_RADIUS_KM or base_rem_km <= 0.15):
                 status = "approaching"
             else:
                 status = "upcoming"
@@ -478,7 +507,7 @@ class ETAPredictor:
             "route_found": True,
             "timestamp_ist": dt_ist.isoformat(timespec="seconds"),
             "scheduled_departure_ist": dep_hhmm,
-            "current_route_km": round(snapped_km, 3),
+            "current_route_km": round(position_km if position_known else snapped_km, 3),
             "total_route_km": round(float(meta["total_distance_km"]), 3),
             "current_speed_kmh": round(smoothed_speed, 2),
             "route_avg_speed_kmh": round(route_avg_speed, 2),

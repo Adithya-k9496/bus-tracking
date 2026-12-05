@@ -48,6 +48,17 @@ def main() -> None:
         cv_str = f"{block['conventional']['mae_min']:.2f} / {block['conventional']['rmse_min']:.2f}"
         print(f"      {label:<30} {rf_str:>16} {cv_str:>16}")
 
+    ca = ho["overall"].get("conventional_avg_speed")
+    if ca:
+        print(f"\n      Conventional (route-avg speed, SRS wording), held-out simulated: "
+              f"{ca['mae_min']:.2f} / {ca['rmse_min']:.2f}")
+    rt = metrics.get("real_trip_holdout", {}).get("overall")
+    if rt:
+        print("      Held-out REAL trips (MAE / RMSE):")
+        for name in ("random_forest", "conventional", "conventional_avg_speed"):
+            print(f"        {name:<24} {rt[name]['mae_min']:.2f} / {rt[name]['rmse_min']:.2f}")
+    print(f"      Method the SRS rule picks vs route-avg baseline: {metrics['selected_method_vs_avg_speed_baseline']}")
+
     with (DATA_DIR / "routes_metadata.json").open("r", encoding="utf-8") as fh:
         routes_meta = json.load(fh)
     print("\n[3/3] Stop-by-Stop Timetables & Usual Arrival Windows")

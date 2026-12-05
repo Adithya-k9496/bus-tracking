@@ -1,5 +1,7 @@
 {
   "selected_method": "random_forest",
+  "selected_method_vs_avg_speed_baseline": "conventional",
+  "held_out_set_note": "Held-out trips are SIMULATED only; see real_trip_holdout for real data.",
   "dataset_summary": {
     "total_samples": 49088,
     "real_samples": 9426,
@@ -20,6 +22,11 @@
         "count": 8813,
         "mae_min": 7.1268,
         "rmse_min": 25.1322
+      },
+      "conventional_avg_speed": {
+        "count": 8813,
+        "mae_min": 1.2838,
+        "rmse_min": 2.0765
       }
     },
     "nearby_stops_le_2km": {
@@ -32,6 +39,11 @@
         "count": 2809,
         "mae_min": 1.6108,
         "rmse_min": 3.9214
+      },
+      "conventional_avg_speed": {
+        "count": 2809,
+        "mae_min": 0.5368,
+        "rmse_min": 0.8098
       }
     },
     "distant_stops_gt_2km": {
@@ -44,6 +56,11 @@
         "count": 6004,
         "mae_min": 9.7075,
         "rmse_min": 30.3305
+      },
+      "conventional_avg_speed": {
+        "count": 6004,
+        "mae_min": 1.6332,
+        "rmse_min": 2.454
       }
     },
     "by_route": {
@@ -57,6 +74,11 @@
           "count": 1668,
           "mae_min": 6.7123,
           "rmse_min": 16.4764
+        },
+        "conventional_avg_speed": {
+          "count": 1668,
+          "mae_min": 1.0194,
+          "rmse_min": 1.5731
         }
       },
       "route_puthunagaram_chittur": {
@@ -69,6 +91,11 @@
           "count": 3217,
           "mae_min": 4.888,
           "rmse_min": 12.3237
+        },
+        "conventional_avg_speed": {
+          "count": 3217,
+          "mae_min": 1.2963,
+          "rmse_min": 2.0205
         }
       },
       "route_yuvakshetra_1": {
@@ -81,6 +108,11 @@
           "count": 3928,
           "mae_min": 9.1364,
           "rmse_min": 34.3144
+        },
+        "conventional_avg_speed": {
+          "count": 3928,
+          "mae_min": 1.3857,
+          "rmse_min": 2.2978
         }
       }
     }
@@ -136,6 +168,65 @@
           "count": 4044,
           "mae_min": 8.5527,
           "rmse_min": 36.8026
+        }
+      }
+    ]
+  },
+  "real_trip_holdout": {
+    "overall": {
+      "random_forest": {
+        "count": 4108,
+        "mae_min": 2.3376,
+        "rmse_min": 3.5364
+      },
+      "conventional": {
+        "count": 4108,
+        "mae_min": 7.6946,
+        "rmse_min": 32.0621
+      },
+      "conventional_avg_speed": {
+        "count": 4108,
+        "mae_min": 1.2975,
+        "rmse_min": 1.698
+      }
+    },
+    "folds": [
+      {
+        "held_out_trip": "route_puthunagaram_chittur_real_002_20261205_095231_puthunagaram_to_chittur_2",
+        "route_id": "route_puthunagaram_chittur",
+        "random_forest": {
+          "count": 2084,
+          "mae_min": 2.1887,
+          "rmse_min": 2.9192
+        },
+        "conventional": {
+          "count": 2084,
+          "mae_min": 5.4185,
+          "rmse_min": 13.7894
+        },
+        "conventional_avg_speed": {
+          "count": 2084,
+          "mae_min": 1.7715,
+          "rmse_min": 2.1203
+        }
+      },
+      {
+        "held_out_trip": "route_yuvakshetra_1_real_002_20261204_080710_yuvakshetra",
+        "route_id": "route_yuvakshetra_1",
+        "random_forest": {
+          "count": 2024,
+          "mae_min": 2.4908,
+          "rmse_min": 4.0754
+        },
+        "conventional": {
+          "count": 2024,
+          "mae_min": 10.0381,
+          "rmse_min": 43.4816
+        },
+        "conventional_avg_speed": {
+          "count": 2024,
+          "mae_min": 0.8094,
+          "rmse_min": 1.106
         }
       }
     ]

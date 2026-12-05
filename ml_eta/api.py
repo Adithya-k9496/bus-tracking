@@ -87,6 +87,9 @@ class PredictETARequest(BaseModel):
     fallback_remaining_distance_km: Optional[float] = Field(
         None, ge=0.0, description="Remaining distance hint when route_id is unseen"
     )
+    detour_start_km: Optional[float] = Field(
+        None, ge=0.0, description="Route km where the diversion begins (extra km applies from here)"
+    )
 
 
 @fastapi_app.get("/health")
@@ -151,6 +154,7 @@ def predict_eta(payload: PredictETARequest) -> Dict[str, Any]:
             detour_polyline=payload.detour_polyline,
             scheduled_departure_ist=payload.scheduled_departure_ist,
             fallback_remaining_distance_km=payload.fallback_remaining_distance_km,
+            detour_start_km=payload.detour_start_km,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -420,6 +424,7 @@ def _process_live_location(data: Dict[str, Any]) -> Dict[str, Any]:
         detour_polyline=data.get("detour_polyline"),
         scheduled_departure_ist=data.get("scheduled_departure_ist"),
         fallback_remaining_distance_km=data.get("fallback_remaining_distance_km"),
+        detour_start_km=data.get("detour_start_km"),
     )
 
     if record_for_training and eta.get("gps_valid"):

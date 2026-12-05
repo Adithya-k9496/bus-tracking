@@ -149,6 +149,24 @@ def predict_conventional_eta_array(df: pd.DataFrame) -> np.ndarray:
     return (distances / speeds) * 60.0
 
 
+def predict_conventional_avg_speed_array(
+    df: pd.DataFrame, avg_speed_kmh: Optional[float] = None
+) -> np.ndarray:
+    """SRS baseline: ETA = (remaining distance / ROUTE AVERAGE speed) * 60.
+
+    Unlike predict_conventional_eta_array (instantaneous speed), this does not blow
+    up when the bus is crawling. If avg_speed_kmh is given it is used for every row
+    (e.g. the training-route average when evaluating a held-out trip).
+    """
+    if avg_speed_kmh is not None:
+        speeds = np.full(len(df), float(avg_speed_kmh))
+    else:
+        speeds = df["route_avg_speed_kmh"].to_numpy(dtype=float)
+    speeds = np.where(speeds > 0.5, speeds, 30.0)
+    distances = np.maximum(0.0, df["remaining_distance_km"].to_numpy(dtype=float))
+    return (distances / speeds) * 60.0
+
+
 def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
     """Return sample count, MAE, and RMSE in minutes."""
     if len(y_true) == 0:
@@ -164,8 +182,13 @@ def evaluate_predictions(
     df: pd.DataFrame,
     rf_preds: np.ndarray,
     conv_preds: np.ndarray,
+    conv_avg_preds: Optional[np.ndarray] = None,
 ) -> Dict[str, Any]:
-    """Compare Random Forest vs Conventional ETA overall, nearby, distant, and by route."""
+    """Compare Random Forest vs Conventional ETA overall, nearby, distant, and by route.
+
+    If conv_avg_preds is given, the SRS route-average-speed baseline is reported too
+    under the key "conventional_avg_speed" in every block.
+    """
     y_true = df["actual_eta_min"].to_numpy(dtype=float)
     dists = df["remaining_distance_km"].to_numpy(dtype=float)
     nearby_mask = dists <= NEARBY_STOP_THRESHOLD_KM
@@ -193,6 +216,20 @@ def evaluate_predictions(
             "random_forest": compute_regression_metrics(y_true[pos], rf_preds[pos]),
             "conventional": compute_regression_metrics(y_true[pos], conv_preds[pos]),
         }
+
+    if conv_avg_preds is not None:
+        report["overall"]["conventional_avg_speed"] = compute_regression_metrics(y_true, conv_avg_preds)
+        report["nearby_stops_le_2km"]["conventional_avg_speed"] = compute_regression_metrics(
+            y_true[nearby_mask], conv_avg_preds[nearby_mask]
+        )
+        report["distant_stops_gt_2km"]["conventional_avg_speed"] = compute_regression_metrics(
+            y_true[distant_mask], conv_avg_preds[distant_mask]
+        )
+        for route_id, idx in df.groupby("route_id").groups.items():
+            pos = df.index.get_indexer(idx)
+            report["by_route"][str(route_id)]["conventional_avg_speed"] = compute_regression_metrics(
+                y_true[pos], conv_avg_preds[pos]
+            )
 
     return report
 
@@ -285,6 +322,66 @@ def run_leave_one_route_out_real(real_df: pd.DataFrame) -> Dict[str, Any]:
     }
 
 
+def run_leave_one_real_trip_out(combined_df: pd.DataFrame) -> Dict[str, Any]:
+    """Hold out one REAL trip at a time and train on everything else.
+
+    Only non-primary real trips are held out (trip ids not ending in "_real_01"),
+    because every simulated trip is derived from the primary real trip of its route;
+    holding that one out would leak it back through the simulated data.
+    """
+    real_ids = sorted(
+        t for t in combined_df.loc[combined_df["data_source"] == "real", "trip_id"].unique()
+        if not str(t).endswith("_real_01")
+    )
+    folds: List[Dict[str, Any]] = []
+    ys: List[np.ndarray] = []
+    rfs: List[np.ndarray] = []
+    convs: List[np.ndarray] = []
+    avgs: List[np.ndarray] = []
+
+    for trip_id in real_ids:
+        test_df = combined_df[combined_df["trip_id"] == trip_id].reset_index(drop=True)
+        train_df = combined_df[combined_df["trip_id"] != trip_id].reset_index(drop=True)
+        route_id = str(test_df["route_id"].iloc[0])
+        train_route_avg = float(
+            train_df.loc[train_df["route_id"] == route_id, "route_avg_speed_kmh"].mean()
+        )
+
+        pace_lookup = compute_historical_pace_lookup(train_df)
+        model = RandomForestRegressor(
+            n_estimators=150, max_depth=16, min_samples_leaf=3, random_state=42, n_jobs=-1
+        )
+        model.fit(build_feature_matrix(train_df, pace_lookup), train_df["actual_eta_min"].to_numpy(dtype=float))
+
+        y = test_df["actual_eta_min"].to_numpy(dtype=float)
+        rf_p = np.maximum(0.0, model.predict(build_feature_matrix(test_df, pace_lookup)))
+        conv_p = predict_conventional_eta_array(test_df)
+        avg_p = predict_conventional_avg_speed_array(test_df, avg_speed_kmh=train_route_avg)
+
+        ys.append(y); rfs.append(rf_p); convs.append(conv_p); avgs.append(avg_p)
+        folds.append(
+            {
+                "held_out_trip": str(trip_id),
+                "route_id": route_id,
+                "random_forest": compute_regression_metrics(y, rf_p),
+                "conventional": compute_regression_metrics(y, conv_p),
+                "conventional_avg_speed": compute_regression_metrics(y, avg_p),
+            }
+        )
+
+    if not folds:
+        return {"overall": None, "folds": []}
+    y_all = np.concatenate(ys)
+    return {
+        "overall": {
+            "random_forest": compute_regression_metrics(y_all, np.concatenate(rfs)),
+            "conventional": compute_regression_metrics(y_all, np.concatenate(convs)),
+            "conventional_avg_speed": compute_regression_metrics(y_all, np.concatenate(avgs)),
+        },
+        "folds": folds,
+    }
+
+
 def train_and_evaluate(
     data_dir: Path = DATA_DIR,
     artifacts_dir: Path = ARTIFACTS_DIR,
@@ -314,14 +411,24 @@ def train_and_evaluate(
     eval_rf.fit(X_train, y_train)
     rf_test_preds = np.maximum(0.0, eval_rf.predict(X_test))
     conv_test_preds = predict_conventional_eta_array(test_df)
+    conv_avg_test_preds = predict_conventional_avg_speed_array(test_df)
 
-    held_out_eval = evaluate_predictions(test_df, rf_test_preds, conv_test_preds)
+    held_out_eval = evaluate_predictions(
+        test_df, rf_test_preds, conv_test_preds, conv_avg_preds=conv_avg_test_preds
+    )
     rf_mae = held_out_eval["overall"]["random_forest"]["mae_min"]
     conv_mae = held_out_eval["overall"]["conventional"]["mae_min"]
+    conv_avg_mae = held_out_eval["overall"]["conventional_avg_speed"]["mae_min"]
     selected_method = "random_forest" if rf_mae <= conv_mae else "conventional"
+    # Informational: what the SRS rule would pick against the fair (avg-speed) baseline.
+    # To make the system follow it, use: min(conv_mae, conv_avg_mae) in the line above.
+    selected_vs_avg_baseline = "random_forest" if rf_mae <= conv_avg_mae else "conventional"
 
     # 2. Real-data Leave-One-Route-Out evaluation (SRS unseen-route benchmark)
     real_loro_eval = run_leave_one_route_out_real(real_df)
+
+    # 2b. Hold out REAL trips (honest test; the main held-out set above is simulated only)
+    real_trip_eval = run_leave_one_real_trip_out(combined_df)
 
     # 3. Fit final production bundle on full combined dataset
     full_pace_lookup = compute_historical_pace_lookup(combined_df)
@@ -351,6 +458,8 @@ def train_and_evaluate(
 
     metrics_report: Dict[str, Any] = {
         "selected_method": selected_method,
+        "selected_method_vs_avg_speed_baseline": selected_vs_avg_baseline,
+        "held_out_set_note": "Held-out trips are SIMULATED only; see real_trip_holdout for real data.",
         "dataset_summary": {
             "total_samples": int(len(combined_df)),
             "real_samples": int((combined_df["data_source"] == "real").sum()),
@@ -362,6 +471,7 @@ def train_and_evaluate(
         },
         "held_out_trip_evaluation": held_out_eval,
         "real_only_leave_one_route_out": real_loro_eval,
+        "real_trip_holdout": real_trip_eval,
         "feature_importances": feature_importances,
     }
 
