@@ -402,9 +402,9 @@ def train_and_evaluate(
 
     X_test = build_feature_matrix(test_df, eval_pace_lookup)
     eval_rf = RandomForestRegressor(
-        n_estimators=150,
-        max_depth=16,
-        min_samples_leaf=3,
+        n_estimators=80,
+        max_depth=14,
+        min_samples_leaf=5,
         random_state=42,
         n_jobs=-1,
     )
@@ -436,9 +436,9 @@ def train_and_evaluate(
     y_full = combined_df["actual_eta_min"].to_numpy(dtype=float)
 
     final_rf = RandomForestRegressor(
-        n_estimators=150,
-        max_depth=16,
-        min_samples_leaf=3,
+        n_estimators=80,
+        max_depth=14,
+        min_samples_leaf=5,
         random_state=42,
         n_jobs=-1,
     )
@@ -484,7 +484,7 @@ def train_and_evaluate(
         "metrics_summary": metrics_report,
     }
 
-    joblib.dump(bundle, artifacts_dir / "eta_model_bundle.joblib", compress=3)
+    joblib.dump(bundle, artifacts_dir / "eta_model_bundle.joblib", compress=6)
     with (artifacts_dir / "metrics_report.json").open("w", encoding="utf-8") as fh:
         json.dump(metrics_report, fh, indent=2)
 

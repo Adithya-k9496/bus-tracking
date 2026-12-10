@@ -37,6 +37,14 @@ REAL_ROUTE_LOGS = [
         "default_avg_speed_kmh": 28.0,
         "scheduled_departure_ist": "14:07",
     },
+    {
+        "route_id": "route_nemmara_college",
+        "route_name": "Nemmara - Yuvakshetra (College)",
+        "filename": "20261210-071455 - College.txt",
+        "inferred_terminal_name": None,
+        "default_avg_speed_kmh": 29.6,
+        "scheduled_departure_ist": "07:14",
+    },
 ]
 
 # GPS filtering & fallback thresholds (SRS §3.3 & §4.4)

@@ -34,7 +34,7 @@ def test_generated_datasets_and_labels() -> None:
     assert set(real_df["data_source"].unique()) == {"real"}
     assert set(sim_df["data_source"].unique()) == {"simulated"}
     assert len(comb_df) == len(real_df) + len(sim_df)
-    assert real_df["route_id"].nunique() == 3
+    assert real_df["route_id"].nunique() == 4
 
 
 def test_utc_to_ist_conversion() -> None:
@@ -190,7 +190,7 @@ def test_fastapi_endpoints() -> None:
 
     routes = client.get("/routes")
     assert routes.status_code == 200
-    assert len(routes.json()["routes"]) == 3
+    assert len(routes.json()["routes"]) == 4
 
     schedule = client.get("/routes/route_yuvakshetra_1/schedule?scheduled_departure_ist=08:00")
     assert schedule.status_code == 200
@@ -443,3 +443,24 @@ def test_leaflet_map_and_socketio_live_tracking(monkeypatch) -> None:
         assert "bus:eta_update" in event_names
     finally:
         LIVE_BUS_STATE.clear()
+
+
+def test_new_nemmara_college_route() -> None:
+    with (Path(DATA_DIR) / "routes_metadata.json").open("r", encoding="utf-8") as fh:
+        routes = {r["route_id"]: r for r in json.load(fh)}
+    col = routes["route_nemmara_college"]
+    stop_names = [s["stop_name"] for s in col["stops"]]
+
+    assert len(stop_names) == 25
+    assert stop_names[0] == "Nemmara"
+    assert stop_names[-1] == "Yuvakshetra"
+    for merged_stop in ("Vadakkathara", "Kullimattum", "Kodumbu Junction", "Althara", "Kadamkode", "Yuvakshetra"):
+        assert merged_stop in stop_names
+
+    map_res = client.get("/routes/route_nemmara_college/map")
+    assert map_res.status_code == 200
+    assert len(map_res.json()["stops"]) == 25
+
+    quick = client.get("/predict-by-route?route_id=route_nemmara_college&progress_pct=40")
+    assert quick.status_code == 200
+    assert quick.json()["route"] == "Nemmara - Yuvakshetra (College)"

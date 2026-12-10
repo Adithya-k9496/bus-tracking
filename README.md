@@ -28,15 +28,16 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 | Anicode - Yuvakshetra | `route_yuvakshetra_1` | 2 | 12 | 31.64 km | 34.7 km/h | 08:07 IST |
 | Chittur - Haji Mahal | `route_chittur_hajimahal` | 1 | 9 | 6.20 km | 20.5 km/h | 09:52 IST |
 | Puthunagaram - Chittur | `route_puthunagaram_chittur` | 2 | 15 | 7.89 km | 22.4 km/h | 14:07 IST |
+| Nemmara - Yuvakshetra (College) | `route_nemmara_college` | 1 | 25 | 55.94 km | 30.8 km/h | 07:14 IST |
 
-**Dataset Size:** `9,426` real samples + `39,662` simulated samples (`49,088` total; `47` training trips / `12` held-out test trips).
+**Dataset Size:** `15,168` real samples + `89,154` simulated samples (`104,322` total).
 
 | Evaluation Split | Random Forest (MAE / RMSE) | Conventional (MAE / RMSE) |
 |---|---|---|
-| Held-Out Trips (Overall) | **1.29 / 2.21 min** | 7.13 / 25.13 min |
-| Nearby Stops (`<= 2.0 km`) | **0.39 / 0.67 min** | 1.61 / 3.92 min |
-| Distant Stops (`> 2.0 km`) | **1.72 / 2.64 min** | 9.71 / 30.33 min |
-| Real-Only Leave-One-Route-Out | **2.56 / 5.68 min** | 6.29 / 25.99 min |
+| Held-Out Trips (Overall) | **1.49 / 2.33 min** | 13.30 / 36.87 min |
+| Nearby Stops (`<= 2.0 km`) | **0.36 / 0.56 min** | 1.52 / 3.60 min |
+| Distant Stops (`> 2.0 km`) | **1.79 / 2.60 min** | 16.42 / 41.42 min |
+| Real-Only Leave-One-Route-Out | **2.88 / 6.16 min** | 12.86 / 51.32 min |
 
 ---
 
@@ -100,10 +101,11 @@ Or in **VS Code**, open **Run and Debug (`Ctrl+Shift+D`)** and select **`ML: Sta
    This checks waypoints against existing stops, inserts any new stops (`> 150 m`), retrains the model, and saves updated artifacts. If the API server is running, call `POST /reload-model` to hot-reload without restarting.
 
 ### 5. Run Automated Tests
+On a fresh clone, run `.\ml_eta\.venv\Scripts\python.exe -m ml_eta.preprocess` once to generate the local CSVs (`combined_samples.csv`, `real_samples.csv`, `simulated_samples.csv`), then run:
 ```powershell
 .\ml_eta\.venv\Scripts\python.exe -m pytest ml_eta\test_pipeline.py -v
 ```
-Expected result: **14 passed**.
+Expected result: **15 passed**.
 
 ---
 

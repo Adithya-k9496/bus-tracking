@@ -1,74 +1,74 @@
 {
   "selected_method": "random_forest",
-  "selected_method_vs_avg_speed_baseline": "conventional",
+  "selected_method_vs_avg_speed_baseline": "random_forest",
   "held_out_set_note": "Held-out trips are SIMULATED only; see real_trip_holdout for real data.",
   "dataset_summary": {
-    "total_samples": 49088,
-    "real_samples": 9426,
-    "simulated_samples": 39662,
-    "train_samples": 40275,
-    "test_samples": 8813,
-    "train_trips": 47,
-    "test_trips": 12
+    "total_samples": 104322,
+    "real_samples": 15168,
+    "simulated_samples": 89154,
+    "train_samples": 84511,
+    "test_samples": 19811,
+    "train_trips": 62,
+    "test_trips": 16
   },
   "held_out_trip_evaluation": {
     "overall": {
       "random_forest": {
-        "count": 8813,
-        "mae_min": 1.2947,
-        "rmse_min": 2.212
+        "count": 19811,
+        "mae_min": 1.4899,
+        "rmse_min": 2.3259
       },
       "conventional": {
-        "count": 8813,
-        "mae_min": 7.1268,
-        "rmse_min": 25.1322
+        "count": 19811,
+        "mae_min": 13.3013,
+        "rmse_min": 36.8674
       },
       "conventional_avg_speed": {
-        "count": 8813,
-        "mae_min": 1.2838,
-        "rmse_min": 2.0765
+        "count": 19811,
+        "mae_min": 3.0365,
+        "rmse_min": 5.2469
       }
     },
     "nearby_stops_le_2km": {
       "random_forest": {
-        "count": 2809,
-        "mae_min": 0.3927,
-        "rmse_min": 0.6671
+        "count": 4147,
+        "mae_min": 0.3602,
+        "rmse_min": 0.5611
       },
       "conventional": {
-        "count": 2809,
-        "mae_min": 1.6108,
-        "rmse_min": 3.9214
+        "count": 4147,
+        "mae_min": 1.5165,
+        "rmse_min": 3.6048
       },
       "conventional_avg_speed": {
-        "count": 2809,
-        "mae_min": 0.5368,
-        "rmse_min": 0.8098
+        "count": 4147,
+        "mae_min": 0.5509,
+        "rmse_min": 0.8637
       }
     },
     "distant_stops_gt_2km": {
       "random_forest": {
-        "count": 6004,
-        "mae_min": 1.7168,
-        "rmse_min": 2.6408
+        "count": 15664,
+        "mae_min": 1.7891,
+        "rmse_min": 2.5998
       },
       "conventional": {
-        "count": 6004,
-        "mae_min": 9.7075,
-        "rmse_min": 30.3305
+        "count": 15664,
+        "mae_min": 16.4213,
+        "rmse_min": 41.4199
       },
       "conventional_avg_speed": {
-        "count": 6004,
-        "mae_min": 1.6332,
-        "rmse_min": 2.454
+        "count": 15664,
+        "mae_min": 3.6946,
+        "rmse_min": 5.884
       }
     },
     "by_route": {
       "route_chittur_hajimahal": {
         "random_forest": {
           "count": 1668,
-          "mae_min": 1.0712,
-          "rmse_min": 1.6462
+          "mae_min": 0.7724,
+          "rmse_min": 1.1117
         },
         "conventional": {
           "count": 1668,
@@ -81,11 +81,28 @@
           "rmse_min": 1.5731
         }
       },
+      "route_nemmara_college": {
+        "random_forest": {
+          "count": 10998,
+          "mae_min": 1.8817,
+          "rmse_min": 2.8093
+        },
+        "conventional": {
+          "count": 10998,
+          "mae_min": 18.2491,
+          "rmse_min": 44.0708
+        },
+        "conventional_avg_speed": {
+          "count": 10998,
+          "mae_min": 4.441,
+          "rmse_min": 6.7923
+        }
+      },
       "route_puthunagaram_chittur": {
         "random_forest": {
           "count": 3217,
-          "mae_min": 1.2501,
-          "rmse_min": 2.186
+          "mae_min": 0.9147,
+          "rmse_min": 1.3793
         },
         "conventional": {
           "count": 3217,
@@ -101,8 +118,8 @@
       "route_yuvakshetra_1": {
         "random_forest": {
           "count": 3928,
-          "mae_min": 1.4262,
-          "rmse_min": 2.4317
+          "mae_min": 1.169,
+          "rmse_min": 1.7622
         },
         "conventional": {
           "count": 3928,
@@ -120,14 +137,14 @@
   "real_only_leave_one_route_out": {
     "overall": {
       "random_forest": {
-        "count": 9426,
-        "mae_min": 2.5624,
-        "rmse_min": 5.6775
+        "count": 15168,
+        "mae_min": 2.8779,
+        "rmse_min": 6.1553
       },
       "conventional": {
-        "count": 9426,
-        "mae_min": 6.2855,
-        "rmse_min": 25.9877
+        "count": 15168,
+        "mae_min": 12.8644,
+        "rmse_min": 51.3218
       }
     },
     "folds": [
@@ -135,8 +152,8 @@
         "held_out_route": "route_chittur_hajimahal",
         "random_forest": {
           "count": 1118,
-          "mae_min": 1.4323,
-          "rmse_min": 1.7793
+          "mae_min": 1.3068,
+          "rmse_min": 1.6556
         },
         "conventional": {
           "count": 1118,
@@ -145,11 +162,24 @@
         }
       },
       {
+        "held_out_route": "route_nemmara_college",
+        "random_forest": {
+          "count": 5742,
+          "mae_min": 5.873,
+          "rmse_min": 9.8357
+        },
+        "conventional": {
+          "count": 5742,
+          "mae_min": 23.6641,
+          "rmse_min": 76.4793
+        }
+      },
+      {
         "held_out_route": "route_puthunagaram_chittur",
         "random_forest": {
           "count": 4264,
-          "mae_min": 1.2227,
-          "rmse_min": 1.5668
+          "mae_min": 1.3278,
+          "rmse_min": 1.7309
         },
         "conventional": {
           "count": 4264,
@@ -161,8 +191,8 @@
         "held_out_route": "route_yuvakshetra_1",
         "random_forest": {
           "count": 4044,
-          "mae_min": 4.2873,
-          "rmse_min": 8.4658
+          "mae_min": 0.6938,
+          "rmse_min": 0.909
         },
         "conventional": {
           "count": 4044,
@@ -176,8 +206,8 @@
     "overall": {
       "random_forest": {
         "count": 4108,
-        "mae_min": 2.3376,
-        "rmse_min": 3.5364
+        "mae_min": 2.2635,
+        "rmse_min": 3.4638
       },
       "conventional": {
         "count": 4108,
@@ -196,8 +226,8 @@
         "route_id": "route_puthunagaram_chittur",
         "random_forest": {
           "count": 2084,
-          "mae_min": 2.1887,
-          "rmse_min": 2.9192
+          "mae_min": 2.3417,
+          "rmse_min": 2.986
         },
         "conventional": {
           "count": 2084,
@@ -215,8 +245,8 @@
         "route_id": "route_yuvakshetra_1",
         "random_forest": {
           "count": 2024,
-          "mae_min": 2.4908,
-          "rmse_min": 4.0754
+          "mae_min": 2.183,
+          "rmse_min": 3.895
         },
         "conventional": {
           "count": 2024,
@@ -232,10 +262,10 @@
     ]
   },
   "feature_importances": {
-    "remaining_distance_km": 0.003,
-    "current_speed_kmh": 0.0049,
-    "time_of_day_min": 0.0146,
-    "day_of_week": 0.0147,
-    "historical_travel_duration_min": 0.9628
+    "remaining_distance_km": 0.0047,
+    "current_speed_kmh": 0.0016,
+    "time_of_day_min": 0.0126,
+    "day_of_week": 0.0179,
+    "historical_travel_duration_min": 0.9631
   }
 }
