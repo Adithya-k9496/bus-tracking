@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
 
@@ -19,11 +19,14 @@ from .config import (
     ARTIFACTS_DIR,
     BASE_DIR,
     DAILY_LOGS_DIR,
+    MAX_VALID_ACCURACY_M,
     REAL_ROUTE_LOGS,
     ROLLING_SPEED_WINDOW,
     WORKSPACE_DIR,
 )
-from .eta_predictor import ETAPredictor, parse_timestamp_ist
+from .eta_predictor import IST_TZ, ETAPredictor, parse_timestamp_ist
+from .punctuality import minutes_from_hhmm
+from .geo_utils import haversine_km, is_valid_gps_point
 from .preprocess import parse_gps_logger_csv
 
 fastapi_app = FastAPI(
@@ -48,6 +51,19 @@ predictor = ETAPredictor()
 
 # In-memory live trip tracking keyed by bus_id
 LIVE_BUS_STATE: Dict[str, Dict[str, Any]] = {}
+
+# Live-point rules (SRS 3.7.3): reject future timestamps, ignore duplicates, never move the
+# live position backwards because a late point arrived. Late points are kept for training.
+FUTURE_TOLERANCE_S = 120
+MAX_SEEN_POINT_KEYS = 5000
+MAX_IMPORT_POINTS = 20000
+MIN_POINTS_TO_SAVE = 10
+
+
+def _trim_seen_keys(seen: Dict[str, bool]) -> Dict[str, bool]:
+    while len(seen) > MAX_SEEN_POINT_KEYS:
+        seen.pop(next(iter(seen)))
+    return seen
 
 
 class PredictETARequest(BaseModel):
@@ -337,6 +353,29 @@ def get_model_metrics() -> Dict[str, Any]:
         return json.load(fh)
 
 
+@fastapi_app.get("/routes/{route_id}/punctuality")
+def get_route_punctuality(
+    route_id: str,
+    time: Optional[str] = Query(None, description="Time of day as HH:MM (IST). Default: now."),
+) -> Dict[str, Any]:
+    """Punctuality history (SRS 3.9): for each stop, the typical delay for the time band of `time`,
+    with a ready-made message such as "usually about 6 min late at this time".
+    `message` is null when there are not enough trips; results that use simulated trips are labelled."""
+    try:
+        minute = minutes_from_hhmm(time, datetime.now(IST_TZ))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    result = predictor.get_punctuality(route_id, minute)
+    if result is None:
+        if route_id not in predictor.routes:
+            raise HTTPException(status_code=404, detail=f"Unknown route_id: {route_id}")
+        raise HTTPException(
+            status_code=404,
+            detail="No punctuality data yet; run python -m ml_eta.retrain_daily first.",
+        )
+    return result
+
+
 @fastapi_app.get("/accuracy-panel")
 def get_accuracy_panel() -> Dict[str, Any]:
     """Data for the admin accuracy panel (SRS 3.6): per-route MAE/RMSE of both methods,
@@ -393,6 +432,155 @@ def get_accuracy_panel() -> Dict[str, Any]:
     }
 
 
+class ImportPoint(BaseModel):
+    lat: float
+    lon: float
+    timestamp: str = Field(..., description="ISO time of the GPS reading, taken on the driver's phone")
+    speed_kmh: Optional[float] = Field(None, ge=0, description="Optional; computed from positions if missing")
+    accuracy_m: Optional[float] = Field(None, ge=0)
+    sequence: Optional[int] = Field(None, ge=0, description="Running sequence number from the driver app")
+
+
+class TripImportRequest(BaseModel):
+    route_id: str
+    trip_id: str = Field(
+        ..., min_length=1,
+        description="Trip identifier. Importing the same trip_id again merges the new points into it.",
+    )
+    bus_id: str = "bus_import"
+    source: str = Field(
+        "driver", description='Must be "driver". Passenger estimates are never accepted for training.'
+    )
+    points: List[ImportPoint] = Field(..., min_length=1, max_length=MAX_IMPORT_POINTS)
+
+
+def _read_trip_log_points(path: Path) -> List[Dict[str, Any]]:
+    """Read back a log written by _write_trip_log, as importable points."""
+    _, tp = parse_gps_logger_csv(path)
+    return [
+        {
+            "lat": float(r.lat),
+            "lon": float(r.lon),
+            "speed_kmh": float(r.speed_kmh),
+            "accuracy_m": float(r.accuracy_m),
+            "timestamp": r.timestamp_ist.isoformat(),
+        }
+        for r in tp.itertuples()
+    ]
+
+
+def _fill_missing_speeds(points: List[Dict[str, Any]]) -> None:
+    """points must be sorted by time and each carry a datetime in '_dt'."""
+    for i, pt in enumerate(points):
+        if pt.get("speed_kmh") is not None:
+            continue
+        j = i - 1 if i > 0 else i + 1
+        if j < 0 or j >= len(points):
+            pt["speed_kmh"] = 0.0
+            continue
+        a, b = sorted((i, j))
+        dt_s = (points[b]["_dt"] - points[a]["_dt"]).total_seconds()
+        if dt_s <= 0:
+            pt["speed_kmh"] = 0.0
+            continue
+        km = haversine_km(points[a]["lat"], points[a]["lon"], points[b]["lat"], points[b]["lon"])
+        pt["speed_kmh"] = round(km / dt_s * 3600.0, 2)
+
+
+@fastapi_app.post("/trips/import")
+def import_trip(payload: TripImportRequest) -> Dict[str, Any]:
+    """Import a driver's stored (late) GPS points so they are used for training (SRS 3.7.3).
+
+    Invalid, future-dated and duplicate points are dropped. Importing the same trip_id again
+    merges the new points into the same log. The log is saved in daily_gps_logs/<route_id>/ and
+    is used the next time `python -m ml_eta.retrain_daily` runs.
+    """
+    if payload.source != "driver":
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                'Only GPS points recorded by the driver\'s phone can be imported (source must be '
+                '"driver"). Passenger estimates are never used for training.'
+            ),
+        )
+    if payload.route_id not in predictor.routes:
+        raise HTTPException(status_code=404, detail=f"Unknown route_id: {payload.route_id}")
+
+    limit = datetime.now(IST_TZ) + timedelta(seconds=FUTURE_TOLERANCE_S)
+    dropped = {"invalid_gps": 0, "future_timestamp": 0, "duplicate": 0}
+    kept: Dict[str, Dict[str, Any]] = {}      # one point per timestamp (whole seconds)
+    seen_sequences: set = set()
+
+    def add(point: Dict[str, Any], ts: datetime, sequence: Optional[int]) -> bool:
+        ts_key = ts.isoformat()
+        if ts_key in kept or (sequence is not None and sequence in seen_sequences):
+            return False
+        point["_dt"] = ts
+        point["timestamp"] = ts_key
+        kept[ts_key] = point
+        if sequence is not None:
+            seen_sequences.add(sequence)
+        return True
+
+    target_dir = DAILY_LOGS_DIR / payload.route_id
+    slug = _safe_bus_slug(payload.trip_id)
+    existing = sorted(target_dir.glob(f"* - Imported_{slug}.txt")) if target_dir.exists() else []
+    existing_count = 0
+    if existing:  # late points are merged into the log already saved for this trip
+        for old in _read_trip_log_points(existing[0]):
+            old_ts = parse_timestamp_ist(old["timestamp"]).replace(microsecond=0)
+            if add(dict(old), old_ts, None):
+                existing_count += 1
+
+    accepted = 0
+    for p in payload.points:
+        try:
+            ts = parse_timestamp_ist(p.timestamp).replace(microsecond=0)
+        except ValueError:
+            dropped["invalid_gps"] += 1
+            continue
+        if ts > limit:
+            dropped["future_timestamp"] += 1
+            continue
+        if not is_valid_gps_point(p.lat, p.lon, p.accuracy_m, MAX_VALID_ACCURACY_M):
+            dropped["invalid_gps"] += 1
+            continue
+        point = {"lat": p.lat, "lon": p.lon, "speed_kmh": p.speed_kmh, "accuracy_m": p.accuracy_m}
+        if add(point, ts, p.sequence):
+            accepted += 1
+        else:
+            dropped["duplicate"] += 1
+
+    ordered = sorted(kept.values(), key=lambda pt: pt["_dt"])
+    saved_file: Optional[str] = None
+    if len(ordered) >= MIN_POINTS_TO_SAVE:
+        _fill_missing_speeds(ordered)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        saved_file = existing[0].name if existing else (
+            f"{ordered[0]['_dt'].strftime('%Y%m%d-%H%M%S')} - Imported_{slug}.txt"
+        )
+        _write_trip_log(
+            target_dir / saved_file,
+            [{k: v for k, v in pt.items() if k != "_dt"} for pt in ordered],
+        )
+
+    return {
+        "trip_id": payload.trip_id,
+        "route_id": payload.route_id,
+        "received": len(payload.points),
+        "accepted": accepted,
+        "dropped": dropped,
+        "merged_with_existing": existing_count,
+        "points_in_log": len(ordered),
+        "saved_log_file": saved_file,
+        "note": (
+            "Saved. It is used for training the next time retrain_daily runs."
+            if saved_file
+            else f"Not saved yet: a log needs at least {MIN_POINTS_TO_SAVE} valid points."
+        ),
+    }
+
+
 class LiveLocationRequest(PredictETARequest):
     bus_id: str = Field("bus_live_1", description="Bus identifier for live Socket.IO rooms")
     allow_backward: bool = Field(
@@ -401,6 +589,10 @@ class LiveLocationRequest(PredictETARequest):
     record_for_training: bool = Field(
         False, description="Buffer trackpoints so completed trip can be saved to daily_gps_logs"
     )
+    trip_id: Optional[str] = Field(None, description="Trip identifier (used to spot duplicate points)")
+    sequence: Optional[int] = Field(
+        None, ge=0, description="Running sequence number from the driver app (same trip + sequence = duplicate)"
+    )
 
 
 def _safe_bus_slug(value: str) -> str:
@@ -408,20 +600,18 @@ def _safe_bus_slug(value: str) -> str:
     return slug or "bus"
 
 
-def _save_live_trip_csv(route_id: str, bus_id: str, points: List[Dict[str, Any]]) -> Optional[str]:
-    """Save recorded live GPS points in BasicAirData CSV format for daily retraining."""
-    if len(points) < 10:
-        return None
-    target_dir = DAILY_LOGS_DIR / route_id
-    target_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    filename = f"{stamp} - Live_{_safe_bus_slug(bus_id)}.txt"
-    out_path = target_dir / filename
+TRIP_LOG_HEADER = (
+    "type,date time,latitude,longitude,accuracy(m),altitude(m),geoid_height(m),"
+    "speed(m/s),bearing(deg),sat_used,sat_inview,name,desc"
+)
 
-    lines = [
-        "type,date time,latitude,longitude,accuracy(m),altitude(m),geoid_height(m),speed(m/s),bearing(deg),sat_used,sat_inview,name,desc"
-    ]
-    for pt in points:
+
+def _write_trip_log(out_path: Path, points: List[Dict[str, Any]]) -> None:
+    """Write driver GPS points as a BasicAirData-style log (T rows, UTC) in time order,
+    so the normal daily retraining pipeline can read it."""
+    ordered = sorted(points, key=lambda p: parse_timestamp_ist(p.get("timestamp")))
+    lines = [TRIP_LOG_HEADER]
+    for pt in ordered:
         dt_utc = parse_timestamp_ist(pt.get("timestamp")).astimezone(timezone.utc)
         speed_ms = max(0.0, float(pt.get("speed_kmh", 0.0)) / 3.6)
         acc = float(pt.get("accuracy_m") if pt.get("accuracy_m") is not None else 10.0)
@@ -430,6 +620,17 @@ def _save_live_trip_csv(route_id: str, bus_id: str, points: List[Dict[str, Any]]
             f"{float(pt['lon']):.8f},{acc:.2f},,,{speed_ms:.3f},,,,,"
         )
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _save_live_trip_csv(route_id: str, bus_id: str, points: List[Dict[str, Any]]) -> Optional[str]:
+    """Save recorded live GPS points in BasicAirData CSV format for daily retraining."""
+    if len(points) < MIN_POINTS_TO_SAVE:
+        return None
+    target_dir = DAILY_LOGS_DIR / route_id
+    target_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    filename = f"{stamp} - Live_{_safe_bus_slug(bus_id)}.txt"
+    _write_trip_log(target_dir / filename, points)
     return filename
 
 
@@ -454,6 +655,13 @@ def _process_live_location(data: Dict[str, Any]) -> Dict[str, Any]:
     allow_backward = bool(data.get("allow_backward", False))
     record_for_training = bool(data.get("record_for_training", False))
 
+    ts_dt = parse_timestamp_ist(data.get("timestamp"))
+    if ts_dt > datetime.now(IST_TZ) + timedelta(seconds=FUTURE_TOLERANCE_S):
+        raise ValueError("timestamp is in the future; point rejected")
+    trip_id = str(data.get("trip_id") or "")
+    sequence = data.get("sequence")
+    point_key = f"{trip_id}:{sequence}" if sequence is not None else f"{trip_id}:{ts_dt.isoformat()}"
+
     prev = LIVE_BUS_STATE.get(bus_id)
     if prev and prev.get("route_id") == route_id and prev.get("active"):
         recent_speeds: List[float] = list(prev.get("recent_speeds_kmh", []))
@@ -464,6 +672,33 @@ def _process_live_location(data: Dict[str, Any]) -> Dict[str, Any]:
         min_route_km = None
         recorded_points = []
 
+    prev_active = bool(prev and prev.get("route_id") == route_id and prev.get("active"))
+    seen_keys: Dict[str, bool] = dict(prev.get("seen_keys", {})) if prev_active else {}
+    last_ts: Optional[datetime] = prev.get("last_ts") if prev_active else None
+
+    # SRS 3.7.3: ignore duplicates; a late (older) point is kept for trip history and
+    # training but must never move the live bus position backwards.
+    # Replay/test streams send allow_backward=True and skip these two rules.
+    if prev_active and not allow_backward and prev.get("last_eta"):
+        if point_key in seen_keys:
+            return {**prev["last_eta"], "update_status": "duplicate"}
+        if last_ts is not None and ts_dt <= last_ts:
+            if (prev.get("record_for_training") or record_for_training) and is_valid_gps_point(
+                lat, lon, accuracy_m, MAX_VALID_ACCURACY_M
+            ):
+                recorded_points.append(
+                    {
+                        "lat": lat,
+                        "lon": lon,
+                        "speed_kmh": raw_speed_kmh,
+                        "accuracy_m": accuracy_m if accuracy_m is not None else 10.0,
+                        "timestamp": ts_dt.isoformat(),
+                    }
+                )
+                prev["recorded_points"] = recorded_points[-5000:]
+            seen_keys[point_key] = True
+            prev["seen_keys"] = _trim_seen_keys(seen_keys)
+            return {**prev["last_eta"], "update_status": "late_stored"}
     if data.get("recent_speeds_kmh"):
         recent_speeds = [float(s) for s in data["recent_speeds_kmh"]][-ROLLING_SPEED_WINDOW:]
     else:
@@ -511,7 +746,15 @@ def _process_live_location(data: Dict[str, Any]) -> Dict[str, Any]:
         "lon": round(lon, 7),
         "accuracy_m": accuracy_m,
         "live_active": True,
+        "update_status": "accepted",
     }
+
+    if allow_backward or last_ts is None:
+        new_last_ts = ts_dt
+        seen_keys = {}
+    else:
+        new_last_ts = max(last_ts, ts_dt)
+    seen_keys[point_key] = True
 
     LIVE_BUS_STATE[bus_id] = {
         "bus_id": bus_id,
@@ -522,6 +765,8 @@ def _process_live_location(data: Dict[str, Any]) -> Dict[str, Any]:
         "recent_speeds_kmh": recent_speeds,
         "recorded_points": recorded_points[-5000:],
         "last_eta": enriched,
+        "last_ts": new_last_ts,
+        "seen_keys": _trim_seen_keys(seen_keys),
     }
     return enriched
 
@@ -573,7 +818,8 @@ async def post_live_location(payload: LiveLocationRequest) -> Dict[str, Any]:
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    await sio.emit("bus:eta_update", enriched, room=f"route:{payload.route_id}")
+    if enriched.get("update_status", "accepted") == "accepted":
+        await sio.emit("bus:eta_update", enriched, room=f"route:{payload.route_id}")
     return enriched
 
 
@@ -664,8 +910,10 @@ async def on_driver_location(sid: str, data: Optional[Dict[str, Any]]) -> Dict[s
 
     room = f"route:{enriched['route_id']}"
     await sio.enter_room(sid, room)
-    await sio.emit("bus:eta_update", enriched, room=room)
-    return {"ok": True, "eta": enriched}
+    status = enriched.get("update_status", "accepted")
+    if status == "accepted":
+        await sio.emit("bus:eta_update", enriched, room=room)
+    return {"ok": True, "update_status": status, "eta": enriched}
 
 
 @sio.on("driver:end_trip")

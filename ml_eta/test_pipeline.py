@@ -550,3 +550,188 @@ def test_accuracy_panel_endpoint_and_metrics_history(tmp_path: Path) -> None:
     history = json.loads((tmp_path / "metrics_history.json").read_text(encoding="utf-8"))
     assert len(history) == 2
     assert history[-1]["by_route"] and "random_forest" in history[-1]["overall"]
+
+
+# --------------------------------------------------------------------------- #
+# Late / duplicate / future points and trip import (updated SRS 3.7.3)
+# --------------------------------------------------------------------------- #
+def _route_polyline(route_id: str = "route_yuvakshetra_1"):
+    with (Path(DATA_DIR) / "routes_metadata.json").open("r", encoding="utf-8") as fh:
+        return next(r for r in json.load(fh) if r["route_id"] == route_id)["polyline"]
+
+
+def test_live_location_guards_duplicate_late_and_future_points(monkeypatch) -> None:
+    import ml_eta.api as api_module
+
+    emitted = []
+
+    async def fake_emit(event, data=None, room=None, to=None, **kwargs):
+        emitted.append(event)
+
+    monkeypatch.setattr(api_module.sio, "emit", fake_emit)
+    api_module.LIVE_BUS_STATE.pop("guard_bus", None)
+    poly = _route_polyline()
+
+    def post(i, ts, **extra):
+        lat, lon = poly[i]
+        return client.post(
+            "/live/location",
+            json={"route_id": "route_yuvakshetra_1", "bus_id": "guard_bus", "lat": lat, "lon": lon,
+                  "speed_kmh": 30.0, "accuracy_m": 6.0, "timestamp": ts, **extra},
+        )
+
+    first = post(200, "2026-12-11T08:30:00+05:30", trip_id="t1", sequence=5)
+    assert first.status_code == 200 and first.json()["update_status"] == "accepted"
+    km_live = first.json()["current_route_km"]
+
+    dup = post(200, "2026-12-11T08:30:00+05:30", trip_id="t1", sequence=5)
+    assert dup.json()["update_status"] == "duplicate"
+
+    late = post(60, "2026-12-11T08:20:00+05:30", trip_id="t1", sequence=2)
+    assert late.json()["update_status"] == "late_stored"
+    assert late.json()["current_route_km"] == km_live           # live bus did not move back
+    assert api_module.LIVE_BUS_STATE["guard_bus"]["last_ts"].isoformat().startswith("2026-12-11T08:30:00")
+
+    future = post(220, "2999-01-01T08:30:00+05:30")
+    assert future.status_code == 400
+    assert api_module.LIVE_BUS_STATE["guard_bus"]["last_ts"].year == 2026
+
+    newer = post(210, "2026-12-11T08:31:00+05:30", trip_id="t1", sequence=6)
+    assert newer.json()["update_status"] == "accepted"
+
+    back = post(100, "2026-12-11T08:00:00+05:30", allow_backward=True)   # replay mode is not blocked
+    assert back.json()["update_status"] == "accepted"
+
+    # passengers only receive the accepted points (first, newer, back), never duplicates or late points
+    assert emitted.count("bus:eta_update") == 3
+
+
+def test_trip_import_cleans_merges_and_saves_for_retraining(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    import ml_eta.api as api_module
+    from ml_eta.preprocess import parse_gps_logger_csv
+
+    monkeypatch.setattr(api_module, "DAILY_LOGS_DIR", tmp_path)
+    poly = _route_polyline()
+    ist = timezone(timedelta(hours=5, minutes=30))
+    t0 = datetime(2026, 12, 11, 8, 0, 0, tzinfo=ist)
+    pts = [
+        {"lat": poly[i * 3][0], "lon": poly[i * 3][1], "speed_kmh": 30.0, "accuracy_m": 6.0,
+         "sequence": i, "timestamp": (t0 + timedelta(seconds=5 * i)).isoformat()}
+        for i in range(40)
+    ]
+    base = {"route_id": "route_yuvakshetra_1", "trip_id": "late-trip-1", "bus_id": "bus_a"}
+
+    # batch 1 = the NEWEST 20 points (store-and-forward sends newest first) + bad rows
+    bad = [
+        dict(pts[25]),                                                          # duplicate
+        {**pts[26], "sequence": 100, "timestamp": (t0 + timedelta(seconds=999)).isoformat(),
+         "accuracy_m": 80.0},                                                   # poor accuracy
+        {**pts[27], "sequence": 101, "timestamp": "2999-01-01T00:00:00+05:30"},  # future
+        {**pts[28], "sequence": 102, "timestamp": (t0 + timedelta(seconds=998)).isoformat(),
+         "lat": 123.0},                                                         # impossible latitude
+    ]
+    r1 = client.post("/trips/import", json={**base, "points": pts[20:] + bad})
+    assert r1.status_code == 200, r1.text
+    b1 = r1.json()
+    assert b1["accepted"] == 20 and b1["merged_with_existing"] == 0
+    assert b1["dropped"] == {"invalid_gps": 2, "future_timestamp": 1, "duplicate": 1}
+    assert b1["saved_log_file"]
+
+    # batch 2 = the OLDER 20 points arriving late -> merged into the same log
+    r2 = client.post("/trips/import", json={**base, "points": pts[:20]})
+    b2 = r2.json()
+    assert b2["accepted"] == 20 and b2["merged_with_existing"] == 20 and b2["points_in_log"] == 40
+    assert b2["saved_log_file"] == b1["saved_log_file"]
+    assert len(list((tmp_path / "route_yuvakshetra_1").glob("*.txt"))) == 1
+
+    _, tp = parse_gps_logger_csv(tmp_path / "route_yuvakshetra_1" / b2["saved_log_file"])
+    assert len(tp) == 40 and tp["timestamp_ist"].is_monotonic_increasing
+
+    # passenger estimates are never accepted; unknown routes are rejected
+    assert client.post("/trips/import", json={**base, "source": "passenger_estimate", "points": pts}).status_code == 400
+    assert client.post("/trips/import", json={**base, "route_id": "nope", "points": pts}).status_code == 404
+
+    # too few valid points -> not saved
+    r3 = client.post("/trips/import", json={**base, "trip_id": "tiny", "points": pts[:5]})
+    assert r3.json()["saved_log_file"] is None
+
+
+# --------------------------------------------------------------------------- #
+# Punctuality history (SRS 3.9; enhancement)
+# --------------------------------------------------------------------------- #
+def _punctuality_fixture(n_real: int, n_sim: int, delay: float):
+    """One route, one stop; trips arrive in the morning peak with the given delay (minutes)."""
+    rows = []
+    for k in range(n_real + n_sim):
+        source = "real" if k < n_real else "simulated"
+        rows.append(
+            {"route_id": "r1", "trip_id": f"t{k}", "data_source": source, "stop_id": "s1",
+             "timestamp_ist": "2026-12-03 08:00:00", "remaining_distance_km": 0.0,
+             "actual_eta_min": 10.0 + delay}       # trip start 08:00, arrives 10 min + delay later
+        )
+        rows.append(  # first ping of the trip (defines the trip start); later stop row is the nearest ping
+            {"route_id": "r1", "trip_id": f"t{k}", "data_source": source, "stop_id": "s0",
+             "timestamp_ist": "2026-12-03 08:00:00", "remaining_distance_km": 5.0, "actual_eta_min": 5.0}
+        )
+    routes = [{"route_id": "r1", "route_name": "R1",
+               "stops": [{"stop_id": "s0", "stop_name": "A", "scheduled_offset_min": 5.0},
+                         {"stop_id": "s1", "stop_name": "B", "scheduled_offset_min": 10.0}]}]
+    return pd.DataFrame(rows), routes
+
+
+def test_punctuality_needs_enough_trips_and_labels_simulated_data() -> None:
+    from ml_eta.punctuality import build_punctuality_table, format_punctuality_message
+
+    # 6 simulated trips, all 6 min late -> message, labelled as simulated
+    df, routes = _punctuality_fixture(n_real=0, n_sim=6, delay=6.0)
+    band = build_punctuality_table(df, routes)["routes"]["r1"]["stops"]["s1"]["bands"]["morning_peak"]
+    assert band["enough_data"] and band["data_source"] == "simulated"
+    assert band["median_delay_min"] == 6.0
+    assert band["message"] == "usually about 6 min late at this time (based on simulated trips)"
+
+    # only 3 trips -> no message
+    df, routes = _punctuality_fixture(n_real=0, n_sim=3, delay=6.0)
+    band = build_punctuality_table(df, routes)["routes"]["r1"]["stops"]["s1"]["bands"]["morning_peak"]
+    assert not band["enough_data"] and band["message"] is None and band["trips"] == 3
+
+    # 5 real trips -> real data only, no "simulated" label, even if simulated trips exist too
+    df, routes = _punctuality_fixture(n_real=5, n_sim=4, delay=2.0)
+    band = build_punctuality_table(df, routes)["routes"]["r1"]["stops"]["s1"]["bands"]["morning_peak"]
+    assert band["data_source"] == "real" and band["message"] == "usually about 2 min late at this time"
+
+    # wording for early / on time
+    assert format_punctuality_message(-3.2, "real") == "usually about 3 min early at this time"
+    assert format_punctuality_message(0.4, "real") == "usually on time at this time"
+
+
+def test_punctuality_endpoint_and_schedule_message(monkeypatch) -> None:
+    import ml_eta.api as api_module
+    from ml_eta.punctuality import build_punctuality_table
+
+    df, routes = _punctuality_fixture(n_real=0, n_sim=6, delay=6.0)
+    table = build_punctuality_table(df, routes)
+    real_stop = api_module.predictor.routes["route_yuvakshetra_1"]["stops"][1]["stop_id"]
+    bands = table["routes"]["r1"]["stops"]["s1"]["bands"]
+    table["routes"]["route_yuvakshetra_1"] = {"route_name": "x", "stops": {str(real_stop): {"stop_name": "x", "bands": bands}}}
+    monkeypatch.setattr(api_module.predictor, "punctuality", table)
+
+    ok = client.get("/routes/route_yuvakshetra_1/punctuality", params={"time": "08:30"})
+    assert ok.status_code == 200
+    body = ok.json()
+    assert body["band"] == "morning_peak" and len(body["stops"]) >= 8
+    with_msg = [s for s in body["stops"] if s["message"]]
+    assert len(with_msg) == 1 and "simulated" in with_msg[0]["message"]
+    assert all(s["message"] is None for s in body["stops"] if s["stop_id"] != real_stop)
+
+    # a different time band has no data for that stop -> no message
+    night = client.get("/routes/route_yuvakshetra_1/punctuality", params={"time": "23:00"}).json()
+    assert night["band"] == "off_peak" and all(s["message"] is None for s in night["stops"])
+
+    assert client.get("/routes/route_yuvakshetra_1/punctuality", params={"time": "25:99"}).status_code == 400
+    assert client.get("/routes/nope/punctuality").status_code == 404
+
+    # the schedule endpoint carries the message for the stop's scheduled time band
+    sched = client.get("/routes/route_yuvakshetra_1/schedule").json()
+    assert "punctuality_message" in sched["stops"][0]

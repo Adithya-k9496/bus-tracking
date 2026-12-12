@@ -29,6 +29,7 @@ from .config import (
     ROLLING_SPEED_WINDOW,
     WORKSPACE_DIR,
 )
+from .punctuality import PUNCTUALITY_FILE, build_punctuality_table
 from .geo_utils import (
     compute_cumulative_distances_km,
     downsample_polyline,
@@ -699,6 +700,7 @@ def run_preprocessing() -> Dict[str, Any]:
     combined = pd.concat([real_all, sim_all], ignore_index=True)
 
     enrich_usual_arrival_stats(routes_meta, combined)
+    punctuality = build_punctuality_table(combined, routes_meta)
 
     real_path = DATA_DIR / "real_samples.csv"
     sim_path = DATA_DIR / "simulated_samples.csv"
@@ -709,12 +711,20 @@ def run_preprocessing() -> Dict[str, Any]:
     sim_all.to_csv(sim_path, index=False)
     combined.to_csv(combined_path, index=False)
     routes_path.write_text(json.dumps(routes_meta, indent=2), encoding="utf-8")
+    (DATA_DIR / PUNCTUALITY_FILE).write_text(json.dumps(punctuality, indent=2), encoding="utf-8")
+    band_total = sum(len(s["bands"]) for r in punctuality["routes"].values() for s in r["stops"].values())
+    band_ok = sum(
+        1 for r in punctuality["routes"].values() for s in r["stops"].values()
+        for b in s["bands"].values() if b["enough_data"]
+    )
 
     summary = {
         "routes_count": len(routes_meta),
         "real_rows": int(len(real_all)),
         "simulated_rows": int(len(sim_all)),
         "combined_rows": int(len(combined)),
+        "punctuality_bands_total": band_total,
+        "punctuality_bands_with_enough_data": band_ok,
         "routes": [
             {
                 "route_id": r["route_id"],

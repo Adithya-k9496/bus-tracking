@@ -17,6 +17,10 @@ def main() -> None:
     prep = run_preprocessing()
     print(f"\n[1/2] GPS Preprocessing Complete")
     print(f"      Real Rows: {prep['real_rows']:,} | Simulated Rows: {prep['simulated_rows']:,}")
+    print(
+        f"      Punctuality history: {prep['punctuality_bands_with_enough_data']} of "
+        f"{prep['punctuality_bands_total']} stop/time-band combinations have enough trips"
+    )
     print("\n      Route Summary:")
     print(f"      {'Route':<26} {'Trips':>6} {'Stops':>6} {'Dist(km)':>9} {'Avg Spd':>9}")
     print("      " + "-" * 60)

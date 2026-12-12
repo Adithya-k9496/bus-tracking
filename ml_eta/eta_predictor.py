@@ -29,6 +29,7 @@ from .geo_utils import (
     is_valid_gps_point,
     snap_to_polyline,
 )
+from .punctuality import BAND_LABELS, PUNCTUALITY_FILE, band_for_time
 from .train_eval import lookup_historical_pace_min_per_km
 
 IST_TZ = timezone(timedelta(minutes=IST_OFFSET_MINUTES))
@@ -120,6 +121,12 @@ class ETAPredictor:
         else:
             self.routes = {}
 
+        punct_path = self.data_dir / PUNCTUALITY_FILE
+        self.punctuality: Dict[str, Any] = {}
+        if punct_path.exists():
+            with punct_path.open("r", encoding="utf-8") as fh:
+                self.punctuality = json.load(fh)
+
         bundle_path = self.artifacts_dir / "eta_model_bundle.joblib"
         if bundle_path.exists():
             self.bundle = joblib.load(bundle_path)
@@ -152,6 +159,46 @@ class ETAPredictor:
                 }
             )
         return summaries
+
+    def _punctuality_message(self, route_id: str, stop_id: str, time_of_day_min: float) -> Optional[str]:
+        stops = ((self.punctuality.get("routes") or {}).get(route_id) or {}).get("stops") or {}
+        entry = (stops.get(str(stop_id)) or {}).get("bands", {}).get(band_for_time(time_of_day_min))
+        return entry["message"] if entry else None
+
+    def get_punctuality(
+        self,
+        route_id: str,
+        time_of_day_min: float,
+    ) -> Optional[Dict[str, Any]]:
+        """Punctuality history of every stop for the time band containing time_of_day_min."""
+        route = (self.punctuality.get("routes") or {}).get(route_id)
+        meta = self.routes.get(route_id)
+        if route is None or meta is None:
+            return None
+        band = band_for_time(time_of_day_min)
+        stops_out: List[Dict[str, Any]] = []
+        for stop in meta["stops"]:
+            entry = (route["stops"].get(str(stop["stop_id"])) or {}).get("bands", {}).get(band)
+            stops_out.append(
+                {
+                    "stop_id": stop["stop_id"],
+                    "stop_name": stop["stop_name"],
+                    "band": band,
+                    "enough_data": bool(entry and entry["enough_data"]),
+                    "message": entry["message"] if entry else None,
+                    "data_source": entry["data_source"] if entry else None,
+                    "median_delay_min": entry["median_delay_min"] if entry else None,
+                    "trips": entry["trips"] if entry else 0,
+                }
+            )
+        return {
+            "route_id": route_id,
+            "route_name": meta["route_name"],
+            "band": band,
+            "band_label": BAND_LABELS[band],
+            "min_trips": self.punctuality.get("min_trips"),
+            "stops": stops_out,
+        }
 
     def get_route_schedule(
         self,
@@ -187,6 +234,9 @@ class ETAPredictor:
                     "scheduled_time_ist": sched_dt.strftime("%H:%M"),
                     "usual_arrival_time_ist": usual_dt.strftime("%H:%M"),
                     "usual_window_ist": f"{win_start.strftime('%H:%M')} - {win_end.strftime('%H:%M')}",
+                    "punctuality_message": self._punctuality_message(
+                        route_id, stop["stop_id"], sched_dt.hour * 60 + sched_dt.minute
+                    ),
                 }
             )
 

@@ -8,11 +8,18 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 
 - **Machine Learning vs. Conventional ETA ([`ml_eta/train_eval.py`](ml_eta/train_eval.py)):**
   - Trains a Scikit-learn `RandomForestRegressor` using the 5 SRS features: `remaining_distance_km`, `current_speed_kmh`, `time_of_day_min`, `day_of_week`, and `historical_travel_duration_min`.
-  - Benchmarks against both instantaneous Conventional ETA and SRS route-average speed (`conventional_avg_speed`) using MAE and RMSE across **Overall**, **Nearby (`<= 2.0 km`)**, **Distant (`> 2.0 km`)**, **Real-Only Leave-One-Route-Out**, and **Held-Out Real Trips Only**, plus computes distance-band `error_bands` and appends training history (`ml_eta/artifacts/metrics_history.json`).
-- **Railway-Style Live Per-Stop ETAs, Uncertainty Ranges & Safety Fallbacks ([`ml_eta/eta_predictor.py`](ml_eta/eta_predictor.py)):**
+  - Benchmarks against two conventional baselines using MAE and RMSE: the formula with the bus's **current speed**, and the SRS formula `(Remaining Distance ÷ Average Speed) × 60` with the **route-average speed**. Splits: **Overall**, **Nearby (`<= 2.0 km`)**, **Distant (`> 2.0 km`)**, **Real-Only Leave-One-Route-Out**, and a **Held-Out Real Trips** split.
+- **Railway-Style Live Per-Stop ETAs & Safety Fallbacks ([`ml_eta/eta_predictor.py`](ml_eta/eta_predictor.py)):**
   - Snaps live GPS `(lat, lon)` onto the recorded route polyline and computes remaining distance per stop.
-  - Returns stop statuses (`departed` with `null` ETA/arrival per SRS §3.3, `approaching`, `upcoming`, `not_served`), ETA in minutes, human-friendly uncertainty text (`eta_text`, e.g., `"about 12 min (±3 min)"` / `"arriving now"`), `error_margin_min`, `eta_range_min`, per-stop `method_used`, expected clock time, schedule delay (`On Time` / `Early by X min` / `Delayed by X min`), and typical (`usually arrives`) time windows.
-  - Automatically falls back to Conventional ETA when stationary (`< 2.0 km/h`), GPS accuracy is poor (`> 25 m` keeping last valid on-route position), or a route is unseen, and supports targeted diversions (`skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`).
+  - Returns stop statuses (`departed`, `approaching`, `upcoming`, `not_served`), ETA in minutes, expected clock time, schedule delay (`On Time` / `Early by X min` / `Delayed by X min`), and typical (`usually arrives`) time windows. Departed stops return `null` ETA values (SRS 3.3).
+  - Automatically falls back to Conventional ETA when stationary (`< 2.0 km/h`), GPS accuracy is poor (`> 25 m` or `> 0.35 km` off-route), or a route is unseen. Poor accuracy alone keeps the last valid on-route position.
+  - Supports temporary route diversions (`skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`).
+- **Method Label & ETA Error Range (SRS 3.3):**
+  - Every ETA carries `method_used` (`random_forest` or `conventional`), `error_margin_min`, `eta_range_min` and a ready-made `eta_text`, for example `"about 12 min (±3 min)"`.
+  - The margin is the MAE of the method that produced the ETA for stops at a similar remaining distance (bands `0–1`, `1–2`, `2–5`, `5–10`, `10–20`, `20+` km), using the larger of the simulated and real held-out error. With too little data the text reads `"about N min (estimate)"`.
+- **Admin Accuracy Panel Data (SRS 3.6):** `GET /accuracy-panel` returns MAE/RMSE of both methods per route, the selected method, the real-trip hold-out result and a trend over time (one point per retraining, stored in `ml_eta/artifacts/metrics_history.json`).
+- **Late, Duplicate & Future Points + Trip Import (SRS 3.7.3):** live endpoints ignore duplicates, keep late points for history and training without moving the live bus backwards, and reject timestamps more than 2 minutes in the future. `POST /trips/import` saves a stored driver trip for the next retraining.
+- **Punctuality History (SRS 3.9, enhancement) ([`ml_eta/punctuality.py`](ml_eta/punctuality.py)):** typical delay per stop and time band, shown only with at least 5 trips; results that use simulated trips are labelled.
 - **Live Socket.IO + Leaflet / OpenStreetMap Dashboard ([`ml_eta/api.py`](ml_eta/api.py), [`ml_eta/ui.html`](ml_eta/ui.html)):**
   - Streams live driver GPS coordinates over Socket.IO and updates passenger maps and stop ETAs in real time with **no external map API keys** required.
   - Includes 3 interactive browser modes at `http://127.0.0.1:8000/`: **GPS Log Replay**, **Passenger Live Map (Socket.IO)**, and **Driver Live GPS Share (Socket.IO)**.
@@ -30,47 +37,72 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 | Puthunagaram - Chittur | `route_puthunagaram_chittur` | 2 | 15 | 7.89 km | 22.4 km/h | 14:07 IST |
 | Nemmara - Yuvakshetra (College) | `route_nemmara_college` | 1 | 25 | 55.94 km | 30.8 km/h | 07:14 IST |
 
-**Dataset Size:** `15,168` real samples + `89,154` simulated samples (`104,322` total).
+**Dataset Size:** `15,168` real samples + `89,154` simulated samples (`104,322` total; `62` training trips / `16` held-out trips). About 85% of the rows are simulated, and every simulated trip is a time-of-day / weekday rescaled copy of a real trip.
 
-| Evaluation Split | Random Forest (MAE / RMSE) | Conventional (MAE / RMSE) |
+| Evaluation Split (MAE / RMSE, min) | Random Forest | Conventional (current speed) | Conventional (route-avg speed, SRS formula) |
+|---|---|---|---|
+| Held-Out Trips (Overall, **simulated**) | **1.49 / 2.33** | 13.30 / 36.87 | 3.04 / 5.25 |
+| Nearby Stops (`<= 2.0 km`) | **0.36 / 0.56** | 1.52 / 3.60 | 0.55 / 0.86 |
+| Distant Stops (`> 2.0 km`) | **1.79 / 2.60** | 16.42 / 41.42 | 3.69 / 5.88 |
+| Real-Only Leave-One-Route-Out | **2.88 / 6.16** | 12.86 / 51.32 | not computed |
+| Held-Out **Real** Trips (2 trips, 4,108 samples) | 2.26 / 3.46 | 7.69 / 32.06 | **1.30 / 1.70** |
+
+**How to read these results**
+- The held-out trips in the first three rows are simulated. Only the last row uses real trips.
+- Against the route-average formula (the SRS wording), the Random Forest wins on simulated trips but **loses on the two real held-out trips**. With only two trips this is not conclusive; it means the Random Forest's advantage has not yet been shown on real data.
+- `historical_travel_duration_min` carries 96% of the Random Forest's feature importance. More real trips per route (3 to 5 each) are needed to separate the methods; re-run `python -m ml_eta.retrain_daily` after adding them.
+
+**ETA error margin shown to passengers (MAE by remaining distance):**
+
+| Remaining distance | Random Forest | Conventional |
 |---|---|---|
-| Held-Out Trips (Overall) | **1.49 / 2.33 min** | 13.30 / 36.87 min |
-| Nearby Stops (`<= 2.0 km`) | **0.36 / 0.56 min** | 1.52 / 3.60 min |
-| Distant Stops (`> 2.0 km`) | **1.79 / 2.60 min** | 16.42 / 41.42 min |
-| Real-Only Leave-One-Route-Out | **2.88 / 6.16 min** | 12.86 / 51.32 min |
-| Held-Out Real Trips Only | **2.26 / 3.46 min** | 7.69 / 32.06 min *(1.30 / 1.70 avg-spd)* |
+| 0 – 1 km | ±0.52 min | ±0.93 min |
+| 1 – 2 km | ±0.97 min | ±2.77 min |
+| 2 – 5 km | ±2.07 min | ±5.34 min |
+| 5 – 10 km | ±3.45 min | ±9.88 min |
+| 10 – 20 km | ±2.87 min | ±20.03 min |
+| 20 km and more | ±5.40 min | ±38.98 min |
 
 ---
 
 ## Project Structure
 
 ```text
-bus tracking/
+bus-tracking/
 ├── ml_eta/
 │   ├── api.py              # FastAPI + Socket.IO ASGI server
 │   ├── ui.html             # Leaflet + OpenStreetMap + Socket.IO web dashboard
 │   ├── config.py           # Route configs, GPS/speed thresholds, SRS feature columns
 │   ├── geo_utils.py        # Haversine distance, polyline snapping, GPS checks
-│   ├── preprocess.py       # UTC->IST parser, daily stop merge, real/simulated builder
-│   ├── train_eval.py       # Random Forest training, MAE/RMSE evaluation, bundle export
-│   ├── eta_predictor.py    # Runtime ML/fallback predictor, delays, diversions
+│   ├── preprocess.py       # UTC->IST parser, daily stop merge, real/simulated builder, punctuality table
+│   ├── train_eval.py       # Random Forest training, MAE/RMSE evaluation, error-range bands, bundle export
+│   ├── eta_predictor.py    # Runtime ML/fallback predictor, delays, diversions, error range
+│   ├── punctuality.py      # Typical delay per stop and time band (SRS 3.9)
 │   ├── retrain_daily.py    # One-step daily log ingestion + retrain summary
 │   ├── show_stops.py       # Terminal stop timetable & live ETA preview CLI
-│   ├── test_pipeline.py    # Automated unit, FastAPI, Leaflet, and Socket.IO test suite
+│   ├── test_pipeline.py    # Automated unit, FastAPI, Leaflet, Socket.IO, error-range, late-point and punctuality tests
 │   ├── requirements.txt    # Python dependencies
-│   ├── data/               # Processed CSVs and routes_metadata.json
-│   └── artifacts/          # Saved eta_model_bundle.joblib, metrics_report.json, metrics_history.json
+│   ├── data/               # Processed CSVs, routes_metadata.json, punctuality.json
+│   └── artifacts/          # eta_model_bundle.joblib, metrics_report.json, metrics_history.json
 ├── daily_gps_logs/         # Drop folder for new daily GPS Logger .txt files per route
 ├── .vscode/                # VS Code interpreter settings & F5 Run/Debug launch profiles
 ├── .gitignore
+├── README.md
 ├── Member_4_ML_ETA_Progress_Report.docx
-├── SRS_Smart_Bus_Tracking_System (1).pdf
+├── Team_Integration_Guide.docx
+├── SRS_Smart_Bus_Tracking_System.pdf
 └── Team_Member_Roles.pdf
 ```
 
 ---
 
 ## Setup & Running (Windows / VS Code)
+
+### 0. Clone the Repository
+```powershell
+git clone https://github.com/Adithya-k9496/bus-tracking.git
+cd bus-tracking
+```
 
 ### 1. Create Virtual Environment & Install Dependencies
 ```powershell
@@ -85,8 +117,9 @@ pip install -r ml_eta\requirements.txt
 ```
 - Live UI Dashboard (Leaflet + OpenStreetMap + Socket.IO): **http://127.0.0.1:8000/**
 - Interactive Swagger API Docs: **http://127.0.0.1:8000/docs**
+- To let teammates or a phone on the same network connect, use `--host 0.0.0.0` instead of `127.0.0.1`.
 
-Or in **VS Code**, open **Run and Debug (`Ctrl+Shift+D`)** and select **`ML: Start FastAPI ETA Server`**.
+Start with `ml_eta.api:app` (not `fastapi_app`), otherwise Socket.IO is switched off. Or in **VS Code**, open **Run and Debug (`Ctrl+Shift+D`)** and select **`ML: Start FastAPI ETA Server`**.
 
 ### 3. Preview Stop ETAs in Terminal
 ```powershell
@@ -99,14 +132,14 @@ Or in **VS Code**, open **Run and Debug (`Ctrl+Shift+D`)** and select **`ML: Sta
    ```powershell
    .\ml_eta\.venv\Scripts\python.exe -m ml_eta.retrain_daily
    ```
-   This checks waypoints against existing stops, inserts any new stops (`> 150 m`), retrains the model, and saves updated artifacts. If the API server is running, call `POST /reload-model` to hot-reload without restarting.
+   This checks waypoints against existing stops, inserts any new stops (`> 150 m`), retrains the model, rebuilds the ETA error ranges and the punctuality table, appends a point to the accuracy history, and saves updated artifacts. If the API server is running, call `POST /reload-model` to hot-reload without restarting.
 
 ### 5. Run Automated Tests
-On a fresh clone, run `.\ml_eta\.venv\Scripts\python.exe -m ml_eta.preprocess` once to generate the local CSVs (`combined_samples.csv`, `real_samples.csv`, `simulated_samples.csv`), then run:
+On a fresh clone, run `.\ml_eta\.venv\Scripts\python.exe -m ml_eta.retrain_daily` once to generate the local CSVs, model and history files, then run:
 ```powershell
 .\ml_eta\.venv\Scripts\python.exe -m pytest ml_eta\test_pipeline.py -v
 ```
-Expected result: **18 passed**.
+Expected result: **22 passed**.
 
 ---
 
@@ -115,24 +148,55 @@ Expected result: **18 passed**.
 ### REST Endpoints
 - `GET /health` — Model readiness (`model_loaded`, `routes_loaded`, `selected_method`)
 - `GET /routes` — Trained routes summary
-- `GET /routes/{route_id}/schedule` — Scheduled & usual arrival window per stop
+- `GET /routes/{route_id}/schedule` — Scheduled & usual arrival window per stop, plus `punctuality_message`
 - `GET /routes/{route_id}/map` — Full route `polyline` and `stops` coordinates for Leaflet
-- `POST /predict-eta` — Stateless per-stop ETA prediction (`route_id`, `lat`, `lon`, `speed_kmh` or `speed_ms`, `timestamp`, `accuracy_m`, optional `min_route_km`, `recent_speeds_kmh`, `skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`, `scheduled_departure_ist`, returning `eta_text`, `error_margin_min`, `eta_range_min`, `method_used` per stop)
-- `POST /live/location` — Stateful live update endpoint (useful for Node.js/Express bridge); also emits `bus:eta_update` via Socket.IO
+- `GET /routes/{route_id}/punctuality?time=HH:MM` — Punctuality message per stop for that time band (default: now)
+- `POST /predict-eta` — Stateless per-stop ETA prediction (`route_id`, `lat`, `lon`, `speed_kmh` or `speed_ms`, `timestamp`, `accuracy_m`, optional `min_route_km`, `recent_speeds_kmh`, `skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`, `scheduled_departure_ist`). Each stop in the reply has `method_used`, `error_margin_min`, `eta_range_min` and `eta_text`.
+- `POST /live/location` — Stateful live update endpoint (useful for Node.js/Express bridge); adds `trip_id` and `sequence`; also emits `bus:eta_update` via Socket.IO for accepted points only; replies with `update_status`
 - `GET /live/buses` — List currently active live buses
-- `GET /model-metrics` — MAE/RMSE evaluation report JSON (including `error_bands` & `real_trip_holdout`)
-- `GET /accuracy-panel` — Admin accuracy panel data (SRS §3.6): per-route MAE/RMSE, `lower_error_method`, `selected_method`, `real_trip_holdout`, and retraining `trend` from `metrics_history.json`
+- `POST /trips/import` — Import a stored driver trip for training (see below)
+- `GET /model-metrics` — MAE/RMSE evaluation report JSON
+- `GET /accuracy-panel` — Per-route MAE/RMSE of both methods, selected method and trend for the admin panel
 - `POST /reload-model` — Reload updated model artifacts after `retrain_daily`
 
 ### Socket.IO Events (`/socket.io`)
 - **Driver (`Module 2`):**
   - Emit `driver:start_trip` → `{ route_id, bus_id, scheduled_departure_ist, record_for_training }`
-  - Emit `driver:location` (every 3–5s) → `{ route_id, bus_id, lat, lon, speed_kmh, accuracy_m, timestamp }`
+  - Emit `driver:location` (every 3–5s; saved offline points are sent later, newest first) → `{ route_id, bus_id, lat, lon, speed_kmh, accuracy_m, timestamp, trip_id, sequence }`. The reply is `{ ok, update_status, eta }`.
   - Emit `driver:end_trip` → `{ route_id, bus_id, save_to_daily_logs }`
 - **Passenger (`Module 3`):**
   - Emit `passenger:join` → `{ route_id }`
-  - Listen `bus:eta_update` → receives live coordinates, `next_stop_name`, `next_stop_eta_min`, `overall_delay_status`, `method_used`, and full `stops` array to update the Leaflet marker and timetable.
+  - Listen `bus:eta_update` → receives live coordinates, `next_stop_name`, `next_stop_eta_min`, `next_stop_eta_text`, `overall_delay_status`, `method_used`, and full `stops` array (each with `eta_text`) to update the Leaflet marker and timetable.
   - Listen `bus:trip_status` → trip start/end status notifications.
+
+### Late, Duplicate & Future Points (SRS 3.7.3)
+
+| `update_status` | Meaning | Server action |
+|---|---|---|
+| `accepted` | Newest point for the bus | Updates the live position and broadcasts `bus:eta_update` |
+| `duplicate` | Same `trip_id` + `sequence` (or same timestamp) already received | Ignored |
+| `late_stored` | Older than the current live point | Not broadcast, the live bus does not move back; kept for training when `record_for_training` is true |
+| HTTP 400 / `driver:error` | Timestamp more than 2 minutes in the future, or invalid data | Rejected |
+
+Replay and test tools send `allow_backward: true` to skip the duplicate and late rules.
+
+### Importing Stored Trips: `POST /trips/import`
+```json
+{
+  "route_id": "route_yuvakshetra_1",
+  "trip_id": "trip-2026-12-11-bus7",
+  "bus_id": "bus7",
+  "source": "driver",
+  "points": [
+    { "lat": 10.7152, "lon": 76.6851, "timestamp": "2026-12-11T08:07:05+05:30",
+      "speed_kmh": 34.0, "accuracy_m": 6.0, "sequence": 0 }
+  ]
+}
+```
+Invalid GPS, future-dated points and duplicates are dropped and counted in the reply. Importing the same `trip_id` again merges new points into the same log in `daily_gps_logs/<route_id>/`, and the trip is used the next time `retrain_daily` runs (at least 10 valid points are needed). `source` must be `driver`; passenger estimates are refused with HTTP 400.
+
+### Punctuality History (SRS 3.9)
+`GET /routes/{route_id}/punctuality` gives a message such as `"usually about 6 min late at this time"` for each stop and time band (`morning_peak`, `midday`, `evening_peak`, `off_peak`). `message` is `null` when fewer than 5 trips exist. Messages built from simulated trips end with `"(based on simulated trips)"`. Currently 90 of 244 stop/time-band combinations have enough trips, none of them from real trips alone.
 
 ---
 
@@ -140,4 +204,13 @@ Expected result: **18 passed**.
 1. Start the server (`http://127.0.0.1:8000/`).
 2. In **Tab 1**, select **Passenger Live Map (Socket.IO)** and choose a route.
 3. In **Tab 2**, select **Driver Live GPS Share (Socket.IO)**, choose the same route, and click **Broadcast Test Trip Stream** (or click on the map / **Start Live Phone/Browser GPS**).
-4. Watch Tab 1 move the bus marker on OpenStreetMap and refresh per-stop ML ETAs live.
+4. Watch Tab 1 move the bus marker on OpenStreetMap and refresh per-stop ML ETAs live, now with the `±` error range.
+
+---
+
+## Known Limitations
+- **Small real dataset:** 6 real trips on 4 routes; about 85% of training rows are simulated, so accuracy on real traffic is not yet proven.
+- **College log quality:** `20261210-071455 - College.txt` has 14 recording gaps (35.5 min, 33% of the trip) and 12 of its 25 pins were stamped when the signal returned; its stop times and positions are approximate. A re-recording is recommended.
+- **Punctuality messages** currently come from simulated or mixed trips and are labelled as such.
+- **Security:** the live endpoints (`/live/location`, `/trips/import`, `/reload-model`) have no authentication. Member 1's backend should be the only caller, and a shared API key should be added before deployment.
+- **Live state** is kept in memory in a single server process.
