@@ -680,7 +680,7 @@
           s.status === "departed"
             ? "Departed"
             : s.eta_minutes !== undefined && s.eta_minutes !== null
-            ? `ETA: <strong>${Math.round(s.eta_minutes)} min</strong> (${s.expected_arrival_time})`
+            ? `ETA: <strong>${s.eta_text || Math.round(s.eta_minutes) + " min"}</strong> (${s.expected_arrival_time})`
             : `Dist: ${Number(s.distance_from_start_km || 0).toFixed(2)} km`;
         marker.bindPopup(
           `<strong>${s.stop_name}</strong><br/>${etaLine}` +
@@ -1011,7 +1011,7 @@
             s.status === "departed"
               ? "Passed"
               : s.eta_minutes !== null
-              ? `${Math.round(s.eta_minutes)} min`
+              ? (s.eta_text || `${Math.round(s.eta_minutes)} min`)
               : "—";
           return `
             <tr class="${rowClass}">

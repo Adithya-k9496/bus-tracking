@@ -8,11 +8,11 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 
 - **Machine Learning vs. Conventional ETA ([`ml_eta/train_eval.py`](ml_eta/train_eval.py)):**
   - Trains a Scikit-learn `RandomForestRegressor` using the 5 SRS features: `remaining_distance_km`, `current_speed_kmh`, `time_of_day_min`, `day_of_week`, and `historical_travel_duration_min`.
-  - Benchmarks against the conventional formula `(Remaining Distance ÷ Average Speed) × 60` using MAE and RMSE across **Overall**, **Nearby (`<= 2.0 km`)**, **Distant (`> 2.0 km`)**, and **Real-Only Leave-One-Route-Out** splits.
-- **Railway-Style Live Per-Stop ETAs & Safety Fallbacks ([`ml_eta/eta_predictor.py`](ml_eta/eta_predictor.py)):**
+  - Benchmarks against both instantaneous Conventional ETA and SRS route-average speed (`conventional_avg_speed`) using MAE and RMSE across **Overall**, **Nearby (`<= 2.0 km`)**, **Distant (`> 2.0 km`)**, **Real-Only Leave-One-Route-Out**, and **Held-Out Real Trips Only**, plus computes distance-band `error_bands` and appends training history (`ml_eta/artifacts/metrics_history.json`).
+- **Railway-Style Live Per-Stop ETAs, Uncertainty Ranges & Safety Fallbacks ([`ml_eta/eta_predictor.py`](ml_eta/eta_predictor.py)):**
   - Snaps live GPS `(lat, lon)` onto the recorded route polyline and computes remaining distance per stop.
-  - Returns stop statuses (`departed`, `approaching`, `upcoming`, `not_served`), ETA in minutes, expected clock time, schedule delay (`On Time` / `Early by X min` / `Delayed by X min`), and typical (`usually arrives`) time windows.
-  - Automatically falls back to Conventional ETA when stationary (`< 2.0 km/h`), GPS accuracy is poor (`> 25 m` or `> 0.35 km` off-route), or a route is unseen, and supports temporary route diversions (`skipped_stop_ids`, `detour_extra_distance_km`, `detour_polyline`).
+  - Returns stop statuses (`departed` with `null` ETA/arrival per SRS §3.3, `approaching`, `upcoming`, `not_served`), ETA in minutes, human-friendly uncertainty text (`eta_text`, e.g., `"about 12 min (±3 min)"` / `"arriving now"`), `error_margin_min`, `eta_range_min`, per-stop `method_used`, expected clock time, schedule delay (`On Time` / `Early by X min` / `Delayed by X min`), and typical (`usually arrives`) time windows.
+  - Automatically falls back to Conventional ETA when stationary (`< 2.0 km/h`), GPS accuracy is poor (`> 25 m` keeping last valid on-route position), or a route is unseen, and supports targeted diversions (`skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`).
 - **Live Socket.IO + Leaflet / OpenStreetMap Dashboard ([`ml_eta/api.py`](ml_eta/api.py), [`ml_eta/ui.html`](ml_eta/ui.html)):**
   - Streams live driver GPS coordinates over Socket.IO and updates passenger maps and stop ETAs in real time with **no external map API keys** required.
   - Includes 3 interactive browser modes at `http://127.0.0.1:8000/`: **GPS Log Replay**, **Passenger Live Map (Socket.IO)**, and **Driver Live GPS Share (Socket.IO)**.
@@ -38,6 +38,7 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 | Nearby Stops (`<= 2.0 km`) | **0.36 / 0.56 min** | 1.52 / 3.60 min |
 | Distant Stops (`> 2.0 km`) | **1.79 / 2.60 min** | 16.42 / 41.42 min |
 | Real-Only Leave-One-Route-Out | **2.88 / 6.16 min** | 12.86 / 51.32 min |
+| Held-Out Real Trips Only | **2.26 / 3.46 min** | 7.69 / 32.06 min *(1.30 / 1.70 avg-spd)* |
 
 ---
 
@@ -58,7 +59,7 @@ bus tracking/
 │   ├── test_pipeline.py    # Automated unit, FastAPI, Leaflet, and Socket.IO test suite
 │   ├── requirements.txt    # Python dependencies
 │   ├── data/               # Processed CSVs and routes_metadata.json
-│   └── artifacts/          # Saved eta_model_bundle.joblib and metrics_report.json
+│   └── artifacts/          # Saved eta_model_bundle.joblib, metrics_report.json, metrics_history.json
 ├── daily_gps_logs/         # Drop folder for new daily GPS Logger .txt files per route
 ├── .vscode/                # VS Code interpreter settings & F5 Run/Debug launch profiles
 ├── .gitignore
@@ -105,7 +106,7 @@ On a fresh clone, run `.\ml_eta\.venv\Scripts\python.exe -m ml_eta.preprocess` o
 ```powershell
 .\ml_eta\.venv\Scripts\python.exe -m pytest ml_eta\test_pipeline.py -v
 ```
-Expected result: **15 passed**.
+Expected result: **18 passed**.
 
 ---
 
@@ -116,10 +117,11 @@ Expected result: **15 passed**.
 - `GET /routes` — Trained routes summary
 - `GET /routes/{route_id}/schedule` — Scheduled & usual arrival window per stop
 - `GET /routes/{route_id}/map` — Full route `polyline` and `stops` coordinates for Leaflet
-- `POST /predict-eta` — Stateless per-stop ETA prediction (`route_id`, `lat`, `lon`, `speed_kmh` or `speed_ms`, `timestamp`, `accuracy_m`, optional `min_route_km`, `recent_speeds_kmh`, `skipped_stop_ids`, `detour_extra_distance_km`, `detour_polyline`, `scheduled_departure_ist`)
+- `POST /predict-eta` — Stateless per-stop ETA prediction (`route_id`, `lat`, `lon`, `speed_kmh` or `speed_ms`, `timestamp`, `accuracy_m`, optional `min_route_km`, `recent_speeds_kmh`, `skipped_stop_ids`, `detour_extra_distance_km`, `detour_start_km`, `detour_polyline`, `scheduled_departure_ist`, returning `eta_text`, `error_margin_min`, `eta_range_min`, `method_used` per stop)
 - `POST /live/location` — Stateful live update endpoint (useful for Node.js/Express bridge); also emits `bus:eta_update` via Socket.IO
 - `GET /live/buses` — List currently active live buses
-- `GET /model-metrics` — MAE/RMSE evaluation report JSON
+- `GET /model-metrics` — MAE/RMSE evaluation report JSON (including `error_bands` & `real_trip_holdout`)
+- `GET /accuracy-panel` — Admin accuracy panel data (SRS §3.6): per-route MAE/RMSE, `lower_error_method`, `selected_method`, `real_trip_holdout`, and retraining `trend` from `metrics_history.json`
 - `POST /reload-model` — Reload updated model artifacts after `retrain_daily`
 
 ### Socket.IO Events (`/socket.io`)

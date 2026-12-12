@@ -85,6 +85,17 @@ def _format_delay_status(delay_min: float) -> str:
     return f"Delayed by {rounded} min"
 
 
+def _format_eta_text(eta_min: float, margin_min: Optional[float]) -> str:
+    """Passenger text such as 'about 12 min (±3 min)'. Always an estimate (SRS 3.3)."""
+    if eta_min < 0.5:
+        return "arriving now"
+    n = max(1, int(round(eta_min)))
+    if margin_min is None:
+        return f"about {n} min (estimate)"
+    m = max(1, int(round(margin_min)))  # shown in whole minutes, never less than 1
+    return f"about {n} min (±{m} min)"
+
+
 class ETAPredictor:
     """Serves live ML + fallback ETA predictions, delays, and typical arrival schedules."""
 
@@ -114,6 +125,16 @@ class ETAPredictor:
             self.bundle = joblib.load(bundle_path)
         else:
             self.bundle = None
+
+    def _error_margin_min(self, method: str, remaining_km: float) -> Optional[float]:
+        """MAE (minutes) of `method` for the remaining-distance band; None if unknown."""
+        bands = ((self.bundle or {}).get("error_bands") or {}).get(method) or []
+        for band in bands:
+            hi = band.get("max_km")
+            if remaining_km >= float(band["min_km"]) and (hi is None or remaining_km < float(hi)):
+                margin = band.get("margin_min")
+                return float(margin) if margin is not None else None
+        return None
 
     def list_routes(self) -> List[Dict[str, Any]]:
         """Return summary metadata for all known routes."""
@@ -494,10 +515,26 @@ class ETAPredictor:
                 stop_calc[stop_pos]["delay_minutes"] = delay_min
                 stop_calc[stop_pos]["delay_status"] = _format_delay_status(delay_min)
 
+                margin = self._error_margin_min(
+                    method_used, float(stop_calc[stop_pos]["remaining_distance_km"])
+                )
+                stop_calc[stop_pos]["method_used"] = method_used
+                stop_calc[stop_pos]["error_margin_min"] = (
+                    round(margin, 2) if margin is not None else None
+                )
+                stop_calc[stop_pos]["eta_range_min"] = (
+                    [round(max(0.0, eta_min - margin), 1), round(eta_min + margin, 1)]
+                    if margin is not None
+                    else None
+                )
+                stop_calc[stop_pos]["eta_text"] = _format_eta_text(eta_min, margin)
+
         # Clean internal helper key
         next_stop: Optional[Dict[str, Any]] = None
         for entry in stop_calc:
             entry.pop("_sched_dt", None)
+            for key in ("method_used", "error_margin_min", "eta_range_min", "eta_text"):
+                entry.setdefault(key, None)
             if next_stop is None and entry["status"] in ("approaching", "upcoming"):
                 next_stop = entry
 
@@ -518,6 +555,9 @@ class ETAPredictor:
             "diversion_active": diversion_active,
             "next_stop_name": next_stop["stop_name"] if next_stop else None,
             "next_stop_eta_min": next_stop["eta_minutes"] if next_stop else None,
+            "next_stop_eta_text": next_stop["eta_text"] if next_stop else None,
+            "next_stop_error_margin_min": next_stop["error_margin_min"] if next_stop else None,
+            "error_margin_basis": (self.bundle or {}).get("error_bands_note"),
             "next_stop_expected_arrival": (
                 next_stop["expected_arrival_time"] if next_stop else None
             ),

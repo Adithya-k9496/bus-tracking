@@ -261,6 +261,172 @@
       }
     ]
   },
+  "error_bands": {
+    "note": "Error margin = MAE (minutes) of the method for the same remaining-distance band on held-out trips. Where both held-out simulated and held-out real trips have enough rows, the larger MAE is used, so the range is not too narrow.",
+    "min_rows_per_band": 30,
+    "methods": {
+      "random_forest": [
+        {
+          "min_km": 0.0,
+          "max_km": 1.0,
+          "margin_min": 0.52,
+          "simulated": {
+            "n": 2071,
+            "mae_min": 0.19
+          },
+          "real": {
+            "n": 626,
+            "mae_min": 0.519
+          }
+        },
+        {
+          "min_km": 1.0,
+          "max_km": 2.0,
+          "margin_min": 0.97,
+          "simulated": {
+            "n": 2076,
+            "mae_min": 0.53
+          },
+          "real": {
+            "n": 589,
+            "mae_min": 0.97
+          }
+        },
+        {
+          "min_km": 2.0,
+          "max_km": 5.0,
+          "margin_min": 2.07,
+          "simulated": {
+            "n": 4876,
+            "mae_min": 0.881
+          },
+          "real": {
+            "n": 1372,
+            "mae_min": 2.073
+          }
+        },
+        {
+          "min_km": 5.0,
+          "max_km": 10.0,
+          "margin_min": 3.45,
+          "simulated": {
+            "n": 3772,
+            "mae_min": 1.394
+          },
+          "real": {
+            "n": 963,
+            "mae_min": 3.451
+          }
+        },
+        {
+          "min_km": 10.0,
+          "max_km": 20.0,
+          "margin_min": 2.87,
+          "simulated": {
+            "n": 3948,
+            "mae_min": 1.957
+          },
+          "real": {
+            "n": 308,
+            "mae_min": 2.868
+          }
+        },
+        {
+          "min_km": 20.0,
+          "max_km": null,
+          "margin_min": 5.4,
+          "simulated": {
+            "n": 3068,
+            "mae_min": 3.502
+          },
+          "real": {
+            "n": 250,
+            "mae_min": 5.402
+          }
+        }
+      ],
+      "conventional": [
+        {
+          "min_km": 0.0,
+          "max_km": 1.0,
+          "margin_min": 0.93,
+          "simulated": {
+            "n": 2071,
+            "mae_min": 0.737
+          },
+          "real": {
+            "n": 626,
+            "mae_min": 0.926
+          }
+        },
+        {
+          "min_km": 1.0,
+          "max_km": 2.0,
+          "margin_min": 2.77,
+          "simulated": {
+            "n": 2076,
+            "mae_min": 2.294
+          },
+          "real": {
+            "n": 589,
+            "mae_min": 2.767
+          }
+        },
+        {
+          "min_km": 2.0,
+          "max_km": 5.0,
+          "margin_min": 5.34,
+          "simulated": {
+            "n": 4876,
+            "mae_min": 4.982
+          },
+          "real": {
+            "n": 1372,
+            "mae_min": 5.34
+          }
+        },
+        {
+          "min_km": 5.0,
+          "max_km": 10.0,
+          "margin_min": 9.88,
+          "simulated": {
+            "n": 3772,
+            "mae_min": 9.091
+          },
+          "real": {
+            "n": 963,
+            "mae_min": 9.885
+          }
+        },
+        {
+          "min_km": 10.0,
+          "max_km": 20.0,
+          "margin_min": 20.03,
+          "simulated": {
+            "n": 3948,
+            "mae_min": 20.026
+          },
+          "real": {
+            "n": 308,
+            "mae_min": 14.45
+          }
+        },
+        {
+          "min_km": 20.0,
+          "max_km": null,
+          "margin_min": 38.98,
+          "simulated": {
+            "n": 3068,
+            "mae_min": 38.977
+          },
+          "real": {
+            "n": 250,
+            "mae_min": 32.413
+          }
+        }
+      ]
+    }
+  },
   "feature_importances": {
     "remaining_distance_km": 0.0047,
     "current_speed_kmh": 0.0016,

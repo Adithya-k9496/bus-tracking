@@ -464,3 +464,89 @@ def test_new_nemmara_college_route() -> None:
     quick = client.get("/predict-by-route?route_id=route_nemmara_college&progress_pct=40")
     assert quick.status_code == 200
     assert quick.json()["route"] == "Nemmara - Yuvakshetra (College)"
+
+
+# --------------------------------------------------------------------------- #
+# Error range, method label and accuracy panel (Member 4 tasks in the updated SRS 3.3 / 3.6)
+# --------------------------------------------------------------------------- #
+def test_error_bands_use_larger_of_simulated_and_real_mae() -> None:
+    import numpy as np
+
+    from ml_eta.train_eval import MIN_ROWS_PER_BAND, compute_error_bands
+
+    n = MIN_ROWS_PER_BAND + 10
+    sim = pd.DataFrame(
+        {"remaining_distance_km": np.full(n, 0.5), "y": np.full(n, 10.0),
+         "random_forest": np.full(n, 11.0), "conventional": np.full(n, 20.0)}
+    )
+    real = pd.DataFrame(
+        {"remaining_distance_km": np.full(n, 0.5), "y": np.full(n, 10.0),
+         "random_forest": np.full(n, 12.5), "conventional": np.full(n, 30.0)}
+    )
+    bands = compute_error_bands(sim, real)["methods"]
+    first = bands["random_forest"][0]
+    assert first["min_km"] == 0.0 and first["max_km"] == 1.0
+    assert first["margin_min"] == 2.5                       # real MAE 2.5 > simulated MAE 1.0
+    assert bands["conventional"][0]["margin_min"] == 20.0  # simulated MAE 10, real MAE 20 -> larger
+    assert bands["random_forest"][1]["margin_min"] is None  # 1-2 km band has no rows -> no range
+
+
+def test_eta_text_and_error_range_on_every_upcoming_stop() -> None:
+    from ml_eta.eta_predictor import _format_eta_text
+
+    assert _format_eta_text(12.2, 3.1) == "about 12 min (±3 min)"
+    assert _format_eta_text(12.2, 0.2) == "about 12 min (±1 min)"   # never shown below 1 min
+    assert _format_eta_text(12.2, None) == "about 12 min (estimate)"
+    assert _format_eta_text(0.2, 3.0) == "arriving now"
+
+    predictor = ETAPredictor()
+    lat, lon = predictor.routes["route_yuvakshetra_1"]["polyline"][50]
+    bands = [{"min_km": 0.0, "max_km": None, "margin_min": 3.0}]
+    predictor.bundle = {
+        "selected_method": "conventional",
+        "route_avg_speeds": {},
+        "error_bands": {"random_forest": bands, "conventional": bands},
+        "error_bands_note": "test note",
+    }
+    args = ("route_yuvakshetra_1", lat, lon, 30.0, "2026-12-11T08:30:00+05:30")
+    res = predictor.predict_route_eta(*args, accuracy_m=5.0)
+
+    upcoming = [s for s in res["stops"] if s["status"] in ("approaching", "upcoming")]
+    assert upcoming
+    for s in upcoming:
+        assert s["method_used"] == res["method_used"]
+        assert s["error_margin_min"] == 3.0
+        assert s["eta_text"] == "arriving now" or s["eta_text"].endswith("(±3 min)")
+        lo, hi = s["eta_range_min"]
+        assert lo <= s["eta_minutes"] <= hi
+    for s in (x for x in res["stops"] if x["status"] == "departed"):
+        assert s["eta_text"] is None and s["error_margin_min"] is None
+    assert res["error_margin_basis"] == "test note"
+
+    # No error bands available: still shown, labelled as an estimate, without a range
+    predictor.bundle = {"selected_method": "conventional", "route_avg_speeds": {}}
+    res2 = predictor.predict_route_eta(*args, accuracy_m=5.0)
+    nxt = next(s for s in res2["stops"] if s["status"] in ("approaching", "upcoming") and s["eta_minutes"] >= 1)
+    assert nxt["error_margin_min"] is None and nxt["eta_text"].endswith("(estimate)")
+
+
+def test_accuracy_panel_endpoint_and_metrics_history(tmp_path: Path) -> None:
+    response = client.get("/accuracy-panel")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["selected_method"] in ("random_forest", "conventional")
+    assert len(body["routes"]) >= 1
+    for r in body["routes"]:
+        assert {"mae_min", "rmse_min"} <= set(r["random_forest"])
+        assert {"mae_min", "rmse_min"} <= set(r["conventional"])
+        assert r["lower_error_method"] in ("random_forest", "conventional")
+    assert isinstance(body["trend"], list)
+
+    from ml_eta.train_eval import update_metrics_history
+
+    report = json.loads((Path(ARTIFACTS_DIR) / "metrics_report.json").read_text(encoding="utf-8"))
+    update_metrics_history(report, tmp_path)
+    update_metrics_history(report, tmp_path)
+    history = json.loads((tmp_path / "metrics_history.json").read_text(encoding="utf-8"))
+    assert len(history) == 2
+    assert history[-1]["by_route"] and "random_forest" in history[-1]["overall"]

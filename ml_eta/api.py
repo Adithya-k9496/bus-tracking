@@ -300,6 +300,8 @@ def predict_by_route(
             "status": s["status"],
             "remaining_km": s["remaining_distance_km"],
             "eta_min": s["eta_minutes"],
+            "eta_text": s.get("eta_text"),
+            "margin_min": s.get("error_margin_min"),
             "expected": s["expected_arrival_time"],
             "scheduled": s["scheduled_time"],
             "usually": s["usual_window"],
@@ -333,6 +335,62 @@ def get_model_metrics() -> Dict[str, Any]:
         )
     with report_path.open("r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+@fastapi_app.get("/accuracy-panel")
+def get_accuracy_panel() -> Dict[str, Any]:
+    """Data for the admin accuracy panel (SRS 3.6): per-route MAE/RMSE of both methods,
+    the method currently selected, and the trend over time (one point per retraining)."""
+    report_path = ARTIFACTS_DIR / "metrics_report.json"
+    if not report_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="metrics_report.json not found; run python -m ml_eta.retrain_daily first.",
+        )
+    with report_path.open("r", encoding="utf-8") as fh:
+        report = json.load(fh)
+
+    held = report["held_out_trip_evaluation"]
+
+    def mr(block: Dict[str, Any]) -> Dict[str, Any]:
+        return {"mae_min": block["mae_min"], "rmse_min": block["rmse_min"]}
+
+    routes = []
+    for route_id, block in held["by_route"].items():
+        item: Dict[str, Any] = {
+            "route_id": route_id,
+            "route_name": (predictor.routes.get(route_id) or {}).get("route_name", route_id),
+            "random_forest": mr(block["random_forest"]),
+            "conventional": mr(block["conventional"]),
+            "lower_error_method": (
+                "random_forest"
+                if block["random_forest"]["mae_min"] <= block["conventional"]["mae_min"]
+                else "conventional"
+            ),
+        }
+        if "conventional_avg_speed" in block:
+            item["conventional_avg_speed"] = mr(block["conventional_avg_speed"])
+        routes.append(item)
+
+    history_path = ARTIFACTS_DIR / "metrics_history.json"
+    trend: List[Dict[str, Any]] = []
+    if history_path.exists():
+        try:
+            with history_path.open("r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            trend = raw if isinstance(raw, list) else []
+        except (json.JSONDecodeError, OSError):
+            trend = []
+
+    real_hold = (report.get("real_trip_holdout") or {}).get("overall")
+    return {
+        "selected_method": report["selected_method"],
+        "overall": {m: mr(v) for m, v in held["overall"].items() if isinstance(v, dict) and "mae_min" in v},
+        "routes": routes,
+        "real_trip_holdout": ({m: mr(v) for m, v in real_hold.items()} if real_hold else None),
+        "trend": trend,
+        "data_note": report.get("held_out_set_note"),
+    }
 
 
 class LiveLocationRequest(PredictETARequest):

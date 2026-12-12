@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -338,6 +339,7 @@ def run_leave_one_real_trip_out(combined_df: pd.DataFrame) -> Dict[str, Any]:
     rfs: List[np.ndarray] = []
     convs: List[np.ndarray] = []
     avgs: List[np.ndarray] = []
+    rows: List[pd.DataFrame] = []
 
     for trip_id in real_ids:
         test_df = combined_df[combined_df["trip_id"] == trip_id].reset_index(drop=True)
@@ -359,6 +361,16 @@ def run_leave_one_real_trip_out(combined_df: pd.DataFrame) -> Dict[str, Any]:
         avg_p = predict_conventional_avg_speed_array(test_df, avg_speed_kmh=train_route_avg)
 
         ys.append(y); rfs.append(rf_p); convs.append(conv_p); avgs.append(avg_p)
+        rows.append(
+            pd.DataFrame(
+                {
+                    "remaining_distance_km": test_df["remaining_distance_km"].to_numpy(dtype=float),
+                    "y": y,
+                    "random_forest": rf_p,
+                    "conventional": conv_p,
+                }
+            )
+        )
         folds.append(
             {
                 "held_out_trip": str(trip_id),
@@ -379,7 +391,97 @@ def run_leave_one_real_trip_out(combined_df: pd.DataFrame) -> Dict[str, Any]:
             "conventional_avg_speed": compute_regression_metrics(y_all, np.concatenate(avgs)),
         },
         "folds": folds,
+        "_rows": pd.concat(rows, ignore_index=True),  # internal: removed before saving the report
     }
+
+
+# --------------------------------------------------------------------------- #
+# Error range per remaining-distance band (SRS 3.3) and metrics history (SRS 3.6)
+# --------------------------------------------------------------------------- #
+ERROR_BAND_EDGES_KM: List[Optional[float]] = [0.0, 1.0, 2.0, 5.0, 10.0, 20.0, None]
+MIN_ROWS_PER_BAND = 30
+ERROR_BANDS_NOTE = (
+    "Error margin = MAE (minutes) of the method for the same remaining-distance band on held-out "
+    "trips. Where both held-out simulated and held-out real trips have enough rows, the larger MAE "
+    "is used, so the range is not too narrow."
+)
+METRICS_HISTORY_FILE = "metrics_history.json"
+MAX_HISTORY_ENTRIES = 200
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _band_stats(rows: Optional[pd.DataFrame], method: str, lo: float, hi: Optional[float]) -> Dict[str, Any]:
+    if rows is None or len(rows) == 0:
+        return {"n": 0, "mae_min": None}
+    mask = rows["remaining_distance_km"] >= lo
+    if hi is not None:
+        mask &= rows["remaining_distance_km"] < hi
+    n = int(mask.sum())
+    if n == 0:
+        return {"n": 0, "mae_min": None}
+    err = (rows.loc[mask, "y"] - rows.loc[mask, method]).abs()
+    return {"n": n, "mae_min": round(float(err.mean()), 3)}
+
+
+def compute_error_bands(sim_rows: pd.DataFrame, real_rows: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
+    """MAE per remaining-distance band for each runtime method (random_forest, conventional).
+
+    Both frames need the columns: remaining_distance_km, y (actual ETA), random_forest, conventional.
+    margin_min is None for a band without enough rows (the ETA is then shown without a range).
+    """
+    methods: Dict[str, List[Dict[str, Any]]] = {}
+    for method in ("random_forest", "conventional"):
+        bands: List[Dict[str, Any]] = []
+        for lo, hi in zip(ERROR_BAND_EDGES_KM[:-1], ERROR_BAND_EDGES_KM[1:]):
+            sim = _band_stats(sim_rows, method, float(lo), hi)
+            real = _band_stats(real_rows, method, float(lo), hi)
+            usable = [
+                s["mae_min"] for s in (sim, real)
+                if s["n"] >= MIN_ROWS_PER_BAND and s["mae_min"] is not None
+            ]
+            bands.append(
+                {
+                    "min_km": float(lo),
+                    "max_km": hi,
+                    "margin_min": round(max(usable), 2) if usable else None,
+                    "simulated": sim,
+                    "real": real,
+                }
+            )
+        methods[method] = bands
+    return {"note": ERROR_BANDS_NOTE, "min_rows_per_band": MIN_ROWS_PER_BAND, "methods": methods}
+
+
+def update_metrics_history(report: Dict[str, Any], artifacts_dir: Path) -> Dict[str, Any]:
+    """Append this training run's accuracy to artifacts/metrics_history.json (for the trend)."""
+    path = artifacts_dir / METRICS_HISTORY_FILE
+    history: List[Dict[str, Any]] = []
+    if path.exists():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                history = loaded
+        except (json.JSONDecodeError, OSError):
+            history = []
+
+    methods = ("random_forest", "conventional", "conventional_avg_speed")
+
+    def pick(block: Dict[str, Any]) -> Dict[str, Any]:
+        return {m: {"mae_min": block[m]["mae_min"], "rmse_min": block[m]["rmse_min"]} for m in methods if m in block}
+
+    held = report["held_out_trip_evaluation"]
+    real_hold = (report.get("real_trip_holdout") or {}).get("overall")
+    entry = {
+        "trained_at": datetime.now(IST).isoformat(timespec="seconds"),
+        "selected_method": report["selected_method"],
+        "dataset": {k: report["dataset_summary"][k] for k in ("total_samples", "real_samples", "simulated_samples")},
+        "overall": pick(held["overall"]),
+        "by_route": {rid: pick(block) for rid, block in held["by_route"].items()},
+        "real_trip_holdout": pick(real_hold) if real_hold else None,
+    }
+    history.append(entry)
+    path.write_text(json.dumps(history[-MAX_HISTORY_ENTRIES:], indent=2), encoding="utf-8")
+    return entry
 
 
 def train_and_evaluate(
@@ -429,6 +531,16 @@ def train_and_evaluate(
 
     # 2b. Hold out REAL trips (honest test; the main held-out set above is simulated only)
     real_trip_eval = run_leave_one_real_trip_out(combined_df)
+    real_rows = real_trip_eval.pop("_rows", None)
+    sim_rows = pd.DataFrame(
+        {
+            "remaining_distance_km": test_df["remaining_distance_km"].to_numpy(dtype=float),
+            "y": test_df["actual_eta_min"].to_numpy(dtype=float),
+            "random_forest": rf_test_preds,
+            "conventional": conv_test_preds,
+        }
+    )
+    error_bands = compute_error_bands(sim_rows, real_rows)
 
     # 3. Fit final production bundle on full combined dataset
     full_pace_lookup = compute_historical_pace_lookup(combined_df)
@@ -472,6 +584,7 @@ def train_and_evaluate(
         "held_out_trip_evaluation": held_out_eval,
         "real_only_leave_one_route_out": real_loro_eval,
         "real_trip_holdout": real_trip_eval,
+        "error_bands": error_bands,
         "feature_importances": feature_importances,
     }
 
@@ -482,11 +595,14 @@ def train_and_evaluate(
         "pace_lookup": full_pace_lookup,
         "route_avg_speeds": {str(k): float(v) for k, v in route_avg_speeds.items()},
         "metrics_summary": metrics_report,
+        "error_bands": error_bands["methods"],
+        "error_bands_note": error_bands["note"],
     }
 
     joblib.dump(bundle, artifacts_dir / "eta_model_bundle.joblib", compress=6)
     with (artifacts_dir / "metrics_report.json").open("w", encoding="utf-8") as fh:
         json.dump(metrics_report, fh, indent=2)
+    update_metrics_history(metrics_report, artifacts_dir)
 
     return metrics_report
 
