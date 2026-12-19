@@ -3,123 +3,89 @@
   "selected_method_vs_avg_speed_baseline": "random_forest",
   "held_out_set_note": "Held-out trips are SIMULATED only; see real_trip_holdout for real data.",
   "dataset_summary": {
-    "total_samples": 104322,
-    "real_samples": 15168,
-    "simulated_samples": 89154,
-    "train_samples": 84511,
-    "test_samples": 19811,
-    "train_trips": 62,
-    "test_trips": 16
+    "total_samples": 144018,
+    "real_samples": 21574,
+    "simulated_samples": 122444,
+    "train_samples": 116810,
+    "test_samples": 27208,
+    "train_trips": 47,
+    "test_trips": 12
   },
   "held_out_trip_evaluation": {
     "overall": {
       "random_forest": {
-        "count": 19811,
-        "mae_min": 1.4899,
-        "rmse_min": 2.3259
+        "count": 27208,
+        "mae_min": 2.99,
+        "rmse_min": 5.476
       },
       "conventional": {
-        "count": 19811,
-        "mae_min": 13.3013,
-        "rmse_min": 36.8674
+        "count": 27208,
+        "mae_min": 21.3991,
+        "rmse_min": 58.0677
       },
       "conventional_avg_speed": {
-        "count": 19811,
-        "mae_min": 3.0365,
-        "rmse_min": 5.2469
+        "count": 27208,
+        "mae_min": 3.6701,
+        "rmse_min": 6.2393
       }
     },
     "nearby_stops_le_2km": {
       "random_forest": {
-        "count": 4147,
-        "mae_min": 0.3602,
-        "rmse_min": 0.5611
+        "count": 3616,
+        "mae_min": 0.385,
+        "rmse_min": 0.6367
       },
       "conventional": {
-        "count": 4147,
-        "mae_min": 1.5165,
-        "rmse_min": 3.6048
+        "count": 3616,
+        "mae_min": 1.4862,
+        "rmse_min": 3.5238
       },
       "conventional_avg_speed": {
-        "count": 4147,
-        "mae_min": 0.5509,
-        "rmse_min": 0.8637
+        "count": 3616,
+        "mae_min": 0.6983,
+        "rmse_min": 1.3898
       }
     },
     "distant_stops_gt_2km": {
       "random_forest": {
-        "count": 15664,
-        "mae_min": 1.7891,
-        "rmse_min": 2.5998
+        "count": 23592,
+        "mae_min": 3.3893,
+        "rmse_min": 5.8755
       },
       "conventional": {
-        "count": 15664,
-        "mae_min": 16.4213,
-        "rmse_min": 41.4199
+        "count": 23592,
+        "mae_min": 24.4511,
+        "rmse_min": 62.3439
       },
       "conventional_avg_speed": {
-        "count": 15664,
-        "mae_min": 3.6946,
-        "rmse_min": 5.884
+        "count": 23592,
+        "mae_min": 4.1256,
+        "rmse_min": 6.6783
       }
     },
     "by_route": {
-      "route_chittur_hajimahal": {
-        "random_forest": {
-          "count": 1668,
-          "mae_min": 0.7724,
-          "rmse_min": 1.1117
-        },
-        "conventional": {
-          "count": 1668,
-          "mae_min": 6.7123,
-          "rmse_min": 16.4764
-        },
-        "conventional_avg_speed": {
-          "count": 1668,
-          "mae_min": 1.0194,
-          "rmse_min": 1.5731
-        }
-      },
       "route_nemmara_college": {
         "random_forest": {
-          "count": 10998,
-          "mae_min": 1.8817,
-          "rmse_min": 2.8093
+          "count": 11112,
+          "mae_min": 2.8415,
+          "rmse_min": 4.5237
         },
         "conventional": {
-          "count": 10998,
-          "mae_min": 18.2491,
-          "rmse_min": 44.0708
+          "count": 11112,
+          "mae_min": 18.3885,
+          "rmse_min": 45.4432
         },
         "conventional_avg_speed": {
-          "count": 10998,
-          "mae_min": 4.441,
-          "rmse_min": 6.7923
-        }
-      },
-      "route_puthunagaram_chittur": {
-        "random_forest": {
-          "count": 3217,
-          "mae_min": 0.9147,
-          "rmse_min": 1.3793
-        },
-        "conventional": {
-          "count": 3217,
-          "mae_min": 4.888,
-          "rmse_min": 12.3237
-        },
-        "conventional_avg_speed": {
-          "count": 3217,
-          "mae_min": 1.2963,
-          "rmse_min": 2.0205
+          "count": 11112,
+          "mae_min": 4.4527,
+          "rmse_min": 7.1557
         }
       },
       "route_yuvakshetra_1": {
         "random_forest": {
           "count": 3928,
-          "mae_min": 1.169,
-          "rmse_min": 1.7622
+          "mae_min": 1.1024,
+          "rmse_min": 1.7029
         },
         "conventional": {
           "count": 3928,
@@ -131,73 +97,77 @@
           "mae_min": 1.3857,
           "rmse_min": 2.2978
         }
+      },
+      "route_yuvakshetra_nemmara_evng": {
+        "random_forest": {
+          "count": 12168,
+          "mae_min": 3.735,
+          "rmse_min": 6.8868
+        },
+        "conventional": {
+          "count": 12168,
+          "mae_min": 28.1068,
+          "rmse_min": 72.6195
+        },
+        "conventional_avg_speed": {
+          "count": 12168,
+          "mae_min": 3.6929,
+          "rmse_min": 6.2114
+        }
       }
     }
   },
   "real_only_leave_one_route_out": {
     "overall": {
       "random_forest": {
-        "count": 15168,
-        "mae_min": 2.8779,
-        "rmse_min": 6.1553
+        "count": 21574,
+        "mae_min": 1.7462,
+        "rmse_min": 2.504
       },
       "conventional": {
-        "count": 15168,
-        "mae_min": 12.8644,
-        "rmse_min": 51.3218
+        "count": 21574,
+        "mae_min": 22.8108,
+        "rmse_min": 72.9484
       }
     },
     "folds": [
       {
-        "held_out_route": "route_chittur_hajimahal",
-        "random_forest": {
-          "count": 1118,
-          "mae_min": 1.3068,
-          "rmse_min": 1.6556
-        },
-        "conventional": {
-          "count": 1118,
-          "mae_min": 3.9441,
-          "rmse_min": 11.6177
-        }
-      },
-      {
         "held_out_route": "route_nemmara_college",
         "random_forest": {
-          "count": 5742,
-          "mae_min": 5.873,
-          "rmse_min": 9.8357
+          "count": 11007,
+          "mae_min": 1.9728,
+          "rmse_min": 2.5885
         },
         "conventional": {
-          "count": 5742,
-          "mae_min": 23.6641,
-          "rmse_min": 76.4793
-        }
-      },
-      {
-        "held_out_route": "route_puthunagaram_chittur",
-        "random_forest": {
-          "count": 4264,
-          "mae_min": 1.3278,
-          "rmse_min": 1.7309
-        },
-        "conventional": {
-          "count": 4264,
-          "mae_min": 4.7492,
-          "rmse_min": 13.1535
+          "count": 11007,
+          "mae_min": 25.1138,
+          "rmse_min": 75.7398
         }
       },
       {
         "held_out_route": "route_yuvakshetra_1",
         "random_forest": {
           "count": 4044,
-          "mae_min": 0.6938,
-          "rmse_min": 0.909
+          "mae_min": 0.649,
+          "rmse_min": 0.8339
         },
         "conventional": {
           "count": 4044,
           "mae_min": 8.5527,
           "rmse_min": 36.8026
+        }
+      },
+      {
+        "held_out_route": "route_yuvakshetra_nemmara_evng",
+        "random_forest": {
+          "count": 6523,
+          "mae_min": 2.044,
+          "rmse_min": 2.9999
+        },
+        "conventional": {
+          "count": 6523,
+          "mae_min": 27.7643,
+          "rmse_min": 84.1458
         }
       }
     ]
@@ -205,39 +175,39 @@
   "real_trip_holdout": {
     "overall": {
       "random_forest": {
-        "count": 4108,
-        "mae_min": 2.2635,
-        "rmse_min": 3.4638
+        "count": 7199,
+        "mae_min": 1.9105,
+        "rmse_min": 3.1926
       },
       "conventional": {
-        "count": 4108,
-        "mae_min": 7.6946,
-        "rmse_min": 32.0621
+        "count": 7199,
+        "mae_min": 22.1882,
+        "rmse_min": 67.9386
       },
       "conventional_avg_speed": {
-        "count": 4108,
-        "mae_min": 1.2975,
-        "rmse_min": 1.698
+        "count": 7199,
+        "mae_min": 1.542,
+        "rmse_min": 2.1234
       }
     },
     "folds": [
       {
-        "held_out_trip": "route_puthunagaram_chittur_real_002_20261205_095231_puthunagaram_to_chittur_2",
-        "route_id": "route_puthunagaram_chittur",
+        "held_out_trip": "route_nemmara_college_real_002_20261214_071011_college_track_2",
+        "route_id": "route_nemmara_college",
         "random_forest": {
-          "count": 2084,
-          "mae_min": 2.3417,
-          "rmse_min": 2.986
+          "count": 5175,
+          "mae_min": 1.6334,
+          "rmse_min": 2.4637
         },
         "conventional": {
-          "count": 2084,
-          "mae_min": 5.4185,
-          "rmse_min": 13.7894
+          "count": 5175,
+          "mae_min": 26.9403,
+          "rmse_min": 75.3752
         },
         "conventional_avg_speed": {
-          "count": 2084,
-          "mae_min": 1.7715,
-          "rmse_min": 2.1203
+          "count": 5175,
+          "mae_min": 1.8285,
+          "rmse_min": 2.407
         }
       },
       {
@@ -245,8 +215,8 @@
         "route_id": "route_yuvakshetra_1",
         "random_forest": {
           "count": 2024,
-          "mae_min": 2.183,
-          "rmse_min": 3.895
+          "mae_min": 2.619,
+          "rmse_min": 4.5534
         },
         "conventional": {
           "count": 2024,
@@ -269,79 +239,79 @@
         {
           "min_km": 0.0,
           "max_km": 1.0,
-          "margin_min": 0.52,
+          "margin_min": 0.32,
           "simulated": {
-            "n": 2071,
-            "mae_min": 0.19
+            "n": 1786,
+            "mae_min": 0.214
           },
           "real": {
-            "n": 626,
-            "mae_min": 0.519
+            "n": 572,
+            "mae_min": 0.317
           }
         },
         {
           "min_km": 1.0,
           "max_km": 2.0,
-          "margin_min": 0.97,
+          "margin_min": 0.55,
           "simulated": {
-            "n": 2076,
-            "mae_min": 0.53
+            "n": 1830,
+            "mae_min": 0.552
           },
           "real": {
-            "n": 589,
-            "mae_min": 0.97
+            "n": 601,
+            "mae_min": 0.533
           }
         },
         {
           "min_km": 2.0,
           "max_km": 5.0,
-          "margin_min": 2.07,
+          "margin_min": 0.9,
           "simulated": {
-            "n": 4876,
-            "mae_min": 0.881
+            "n": 4280,
+            "mae_min": 0.898
           },
           "real": {
-            "n": 1372,
-            "mae_min": 2.073
+            "n": 1217,
+            "mae_min": 0.892
           }
         },
         {
           "min_km": 5.0,
           "max_km": 10.0,
-          "margin_min": 3.45,
+          "margin_min": 1.73,
           "simulated": {
-            "n": 3772,
-            "mae_min": 1.394
+            "n": 4972,
+            "mae_min": 1.594
           },
           "real": {
-            "n": 963,
-            "mae_min": 3.451
+            "n": 1311,
+            "mae_min": 1.731
           }
         },
         {
           "min_km": 10.0,
           "max_km": 20.0,
-          "margin_min": 2.87,
+          "margin_min": 3.55,
           "simulated": {
-            "n": 3948,
-            "mae_min": 1.957
+            "n": 7228,
+            "mae_min": 3.546
           },
           "real": {
-            "n": 308,
-            "mae_min": 2.868
+            "n": 1785,
+            "mae_min": 2.561
           }
         },
         {
           "min_km": 20.0,
           "max_km": null,
-          "margin_min": 5.4,
+          "margin_min": 5.99,
           "simulated": {
-            "n": 3068,
-            "mae_min": 3.502
+            "n": 7112,
+            "mae_min": 5.985
           },
           "real": {
-            "n": 250,
-            "mae_min": 5.402
+            "n": 1713,
+            "mae_min": 3.109
           }
         }
       ],
@@ -349,89 +319,89 @@
         {
           "min_km": 0.0,
           "max_km": 1.0,
-          "margin_min": 0.93,
+          "margin_min": 0.83,
           "simulated": {
-            "n": 2071,
-            "mae_min": 0.737
+            "n": 1786,
+            "mae_min": 0.672
           },
           "real": {
-            "n": 626,
-            "mae_min": 0.926
+            "n": 572,
+            "mae_min": 0.835
           }
         },
         {
           "min_km": 1.0,
           "max_km": 2.0,
-          "margin_min": 2.77,
+          "margin_min": 2.75,
           "simulated": {
-            "n": 2076,
-            "mae_min": 2.294
+            "n": 1830,
+            "mae_min": 2.281
           },
           "real": {
-            "n": 589,
-            "mae_min": 2.767
+            "n": 601,
+            "mae_min": 2.751
           }
         },
         {
           "min_km": 2.0,
           "max_km": 5.0,
-          "margin_min": 5.34,
+          "margin_min": 5.05,
           "simulated": {
-            "n": 4876,
-            "mae_min": 4.982
+            "n": 4280,
+            "mae_min": 4.461
           },
           "real": {
-            "n": 1372,
-            "mae_min": 5.34
+            "n": 1217,
+            "mae_min": 5.051
           }
         },
         {
           "min_km": 5.0,
           "max_km": 10.0,
-          "margin_min": 9.88,
+          "margin_min": 10.13,
           "simulated": {
-            "n": 3772,
-            "mae_min": 9.091
+            "n": 4972,
+            "mae_min": 9.803
           },
           "real": {
-            "n": 963,
-            "mae_min": 9.885
+            "n": 1311,
+            "mae_min": 10.126
           }
         },
         {
           "min_km": 10.0,
           "max_km": 20.0,
-          "margin_min": 20.03,
+          "margin_min": 27.81,
           "simulated": {
-            "n": 3948,
-            "mae_min": 20.026
+            "n": 7228,
+            "mae_min": 23.997
           },
           "real": {
-            "n": 308,
-            "mae_min": 14.45
+            "n": 1785,
+            "mae_min": 27.806
           }
         },
         {
           "min_km": 20.0,
           "max_km": null,
-          "margin_min": 38.98,
+          "margin_min": 51.69,
           "simulated": {
-            "n": 3068,
-            "mae_min": 38.977
+            "n": 7112,
+            "mae_min": 47.183
           },
           "real": {
-            "n": 250,
-            "mae_min": 32.413
+            "n": 1713,
+            "mae_min": 51.692
           }
         }
       ]
     }
   },
   "feature_importances": {
-    "remaining_distance_km": 0.0047,
-    "current_speed_kmh": 0.0016,
-    "time_of_day_min": 0.0126,
-    "day_of_week": 0.0179,
-    "historical_travel_duration_min": 0.9631
+    "remaining_distance_km": 0.0044,
+    "current_speed_kmh": 0.0027,
+    "time_of_day_min": 0.0224,
+    "day_of_week": 0.0137,
+    "historical_travel_duration_min": 0.9568
   }
 }

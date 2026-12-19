@@ -282,9 +282,8 @@ def replay_gps_log(
 def predict_by_route(
     route_id: Literal[
         "route_yuvakshetra_1",
-        "route_chittur_hajimahal",
-        "route_puthunagaram_chittur",
         "route_nemmara_college",
+        "route_yuvakshetra_nemmara_evng",
     ] = Query("route_yuvakshetra_1", description="Select GPS logger route"),
     progress_pct: int = Query(
         35, ge=0, le=95, description="Simulated position along recorded route (0-95%)"

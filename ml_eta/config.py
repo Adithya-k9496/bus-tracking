@@ -22,28 +22,20 @@ REAL_ROUTE_LOGS = [
         "scheduled_departure_ist": "08:07",
     },
     {
-        "route_id": "route_chittur_hajimahal",
-        "route_name": "Chittur - Haji Mahal",
-        "filename": "20261203-095236 - Chittur - haji mahal.txt",
-        "inferred_terminal_name": "Haji Mahal (End)",
-        "default_avg_speed_kmh": 25.0,
-        "scheduled_departure_ist": "09:52",
-    },
-    {
-        "route_id": "route_puthunagaram_chittur",
-        "route_name": "Puthunagaram - Chittur",
-        "filename": "20261203-140748 - Puthunagaram to chittur.txt",
-        "inferred_terminal_name": None,
-        "default_avg_speed_kmh": 28.0,
-        "scheduled_departure_ist": "14:07",
-    },
-    {
         "route_id": "route_nemmara_college",
         "route_name": "Nemmara - Yuvakshetra (College)",
         "filename": "20261210-071455 - College.txt",
         "inferred_terminal_name": None,
         "default_avg_speed_kmh": 29.6,
         "scheduled_departure_ist": "07:14",
+    },
+    {
+        "route_id": "route_yuvakshetra_nemmara_evng",
+        "route_name": "Yuvakshetra - Nemmara (Evening)",
+        "filename": "20261215-153619 - Evng.txt",
+        "inferred_terminal_name": None,
+        "default_avg_speed_kmh": 28.7,
+        "scheduled_departure_ist": "15:36",
     },
 ]
 

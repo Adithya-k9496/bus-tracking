@@ -1,8 +1,8 @@
 Drop your daily BasicAirData GPS Logger .txt exports into the matching route folder:
 
-- Anicode - Yuvakshetra  ->  daily_gps_logs\route_yuvakshetra_1\
-- Chittur - Haji Mahal   ->  daily_gps_logs\route_chittur_hajimahal\
-- Puthunagaram - Chittur ->  daily_gps_logs\route_puthunagaram_chittur\
+- Anicode - Yuvakshetra            ->  daily_gps_logs\route_yuvakshetra_1\
+- Nemmara - Yuvakshetra (College)  ->  daily_gps_logs\route_nemmara_college\
+- Yuvakshetra - Nemmara (Evening)  ->  daily_gps_logs\route_yuvakshetra_nemmara_evng\
 
 You do NOT need to rename files or re-mark waypoints every day — just save the .txt file here and run:
 - In VS Code: Ctrl+Shift+D -> "ML: Daily Update & Retrain All" -> F5

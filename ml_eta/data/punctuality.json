@@ -1,0 +1,3613 @@
+{
+  "min_trips": 5,
+  "delay_definition": "Minutes later (+) or earlier (-) than the timetable's run time from trip start to the stop.",
+  "note": "A message is given only when a stop and time band has at least min_trips trips. Results that include simulated trips are labelled in data_source and in the message.",
+  "routes": {
+    "route_yuvakshetra_1": {
+      "route_name": "Anicode - Yuvakshetra",
+      "stops": {
+        "route_yuvakshetra_1_01_anicode": {
+          "stop_name": "Anicode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_02_vadakkathara": {
+          "stop_name": "Vadakkathara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 0.21,
+              "p25_delay_min": 0.05,
+              "p75_delay_min": 0.55,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_03_athicode": {
+          "stop_name": "Athicode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 0.57,
+              "p25_delay_min": 0.11,
+              "p75_delay_min": 1.41,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_04_bus_stop_2": {
+          "stop_name": "Bus stop 2",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 0.68,
+              "p25_delay_min": 0.14,
+              "p75_delay_min": 1.77,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_05_kallutyal": {
+          "stop_name": "Kallutyal",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.02,
+              "p25_delay_min": 0.2,
+              "p75_delay_min": 2.6,
+              "message": "usually about 1 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_06_kullimattum": {
+          "stop_name": "Kullimattum",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.26,
+              "p25_delay_min": 0.43,
+              "p75_delay_min": 3.21,
+              "message": "usually about 1 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_07_kodumbu": {
+          "stop_name": "Kodumbu",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.91,
+              "p25_delay_min": 0.38,
+              "p75_delay_min": 4.68,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_08_althara": {
+          "stop_name": "Althara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.09,
+              "p25_delay_min": 0.41,
+              "p75_delay_min": 5.19,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_09_kodumbu_library_stop": {
+          "stop_name": "Kodumbu library stop",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.27,
+              "p25_delay_min": 0.46,
+              "p75_delay_min": 5.68,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_10_kallingal": {
+          "stop_name": "Kallingal",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.4,
+              "p25_delay_min": 0.49,
+              "p75_delay_min": 6.06,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_11_kadamkode": {
+          "stop_name": "Kadamkode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.84,
+              "p25_delay_min": 0.56,
+              "p75_delay_min": 7.08,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_1_12_yuvakshetra": {
+          "stop_name": "Yuvakshetra",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 12.57,
+              "p25_delay_min": 2.43,
+              "p75_delay_min": 18.6,
+              "message": "usually about 13 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.74,
+              "p25_delay_min": -0.11,
+              "p75_delay_min": 3.43,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        }
+      }
+    },
+    "route_nemmara_college": {
+      "route_name": "Nemmara - Yuvakshetra (College)",
+      "stops": {
+        "route_nemmara_college_01_nemmara": {
+          "stop_name": "Nemmara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 0.08,
+              "p25_delay_min": 0.02,
+              "p75_delay_min": 0.18,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_02_elavenchery": {
+          "stop_name": "Elavenchery",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.34,
+              "p25_delay_min": 0.41,
+              "p75_delay_min": 3.19,
+              "message": "usually about 1 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_03_bus_stop_3": {
+          "stop_name": "Bus stop 3",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.65,
+              "p25_delay_min": 0.52,
+              "p75_delay_min": 4.19,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_04_payyalore": {
+          "stop_name": "Payyalore",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.35,
+              "p25_delay_min": 0.76,
+              "p75_delay_min": 6.01,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_05_kovilamokk": {
+          "stop_name": "Kovilamokk",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 2.48,
+              "p25_delay_min": 0.79,
+              "p75_delay_min": 6.5,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_06_kollengode": {
+          "stop_name": "Kollengode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.05,
+              "p25_delay_min": 0.62,
+              "p75_delay_min": 8.02,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_07_mettupalayam": {
+          "stop_name": "Mettupalayam",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.76,
+              "p25_delay_min": -1.44,
+              "p75_delay_min": 9.86,
+              "message": "usually about 4 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_08_bus_stop_7": {
+          "stop_name": "Bus stop 7",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.28,
+              "p25_delay_min": 0.92,
+              "p75_delay_min": 8.95,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_09_uttara": {
+          "stop_name": "Uttara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.45,
+              "p25_delay_min": 1.07,
+              "p75_delay_min": 9.54,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_10_bus_stop_9": {
+          "stop_name": "Bus stop 9",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.62,
+              "p25_delay_min": 0.94,
+              "p75_delay_min": 10.13,
+              "message": "usually about 4 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_11_vadhyashala_vadavannur": {
+          "stop_name": "Vadhyashala vadavannur",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.75,
+              "p25_delay_min": 0.97,
+              "p75_delay_min": 10.61,
+              "message": "usually about 4 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_12_vadavannur": {
+          "stop_name": "Vadavannur",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 12,
+              "real_trips": 2,
+              "simulated_trips": 10,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.96,
+              "p25_delay_min": 0.95,
+              "p75_delay_min": 11.27,
+              "message": "usually about 4 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_13_gayathri_rice_mill": {
+          "stop_name": "Gayathri rice mill",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 11,
+              "real_trips": 2,
+              "simulated_trips": 9,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 3.67,
+              "p25_delay_min": 0.68,
+              "p75_delay_min": 12.18,
+              "message": "usually about 4 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 5,
+              "real_trips": 0,
+              "simulated_trips": 5,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.51,
+              "p25_delay_min": -0.74,
+              "p75_delay_min": 3.01,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_14_puthunagaram": {
+          "stop_name": "Puthunagaram",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 10,
+              "real_trips": 2,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 5.45,
+              "p25_delay_min": 0.22,
+              "p75_delay_min": 13.38,
+              "message": "usually about 5 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.42,
+              "p25_delay_min": -0.19,
+              "p75_delay_min": 3.78,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_15_chittur": {
+          "stop_name": "Chittur",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 11.94,
+              "p25_delay_min": 1.37,
+              "p75_delay_min": 19.18,
+              "message": "usually about 12 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.35,
+              "p25_delay_min": -2.08,
+              "p75_delay_min": 5.23,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_16_vadakkathara": {
+          "stop_name": "Vadakkathara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 12.46,
+              "p25_delay_min": 2.88,
+              "p75_delay_min": 19.93,
+              "message": "usually about 12 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.43,
+              "p25_delay_min": -2.15,
+              "p75_delay_min": 5.41,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_17_athikode": {
+          "stop_name": "Athikode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 13.14,
+              "p25_delay_min": 0.73,
+              "p75_delay_min": 20.95,
+              "message": "usually about 13 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.55,
+              "p25_delay_min": -2.26,
+              "p75_delay_min": 5.67,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_18_karibatth_bus_stop": {
+          "stop_name": "Karibatth bus stop",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 13.52,
+              "p25_delay_min": 0.73,
+              "p75_delay_min": 21.42,
+              "message": "usually about 14 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.59,
+              "p25_delay_min": -2.29,
+              "p75_delay_min": 5.77,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_19_kallukuttiyal": {
+          "stop_name": "Kallukuttiyal",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 14.12,
+              "p25_delay_min": 0.55,
+              "p75_delay_min": 22.32,
+              "message": "usually about 14 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.68,
+              "p25_delay_min": -2.38,
+              "p75_delay_min": 5.99,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_20_kullimattum": {
+          "stop_name": "Kullimattum",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 14.7,
+              "p25_delay_min": 0.73,
+              "p75_delay_min": 23.16,
+              "message": "usually about 15 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.78,
+              "p25_delay_min": -2.46,
+              "p75_delay_min": 6.21,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_21_kodumbu_junction": {
+          "stop_name": "Kodumbu Junction",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 15.6,
+              "p25_delay_min": 1.15,
+              "p75_delay_min": 24.63,
+              "message": "usually about 16 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 2.97,
+              "p25_delay_min": -2.63,
+              "p75_delay_min": 6.61,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_22_althara": {
+          "stop_name": "Althara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 16.06,
+              "p25_delay_min": 1.24,
+              "p75_delay_min": 25.21,
+              "message": "usually about 16 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 3.03,
+              "p25_delay_min": -2.68,
+              "p75_delay_min": 6.75,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_23_kodumbu": {
+          "stop_name": "Kodumbu",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 16.52,
+              "p25_delay_min": 1.4,
+              "p75_delay_min": 25.79,
+              "message": "usually about 17 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 3.1,
+              "p25_delay_min": -2.74,
+              "p75_delay_min": 6.88,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_24_shivada_ayurveda_hospital": {
+          "stop_name": "Shivada ayurveda hospital",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 16.93,
+              "p25_delay_min": 1.23,
+              "p75_delay_min": 26.27,
+              "message": "usually about 17 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 3.14,
+              "p25_delay_min": -2.78,
+              "p75_delay_min": 6.99,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_25_kadamkode": {
+          "stop_name": "Kadamkode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 9,
+              "real_trips": 2,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 17.68,
+              "p25_delay_min": 1.45,
+              "p75_delay_min": 27.42,
+              "message": "usually about 18 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 3.28,
+              "p25_delay_min": -2.9,
+              "p75_delay_min": 7.3,
+              "message": "usually about 3 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 3,
+              "real_trips": 0,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_nemmara_college_26_yuvakshetra": {
+          "stop_name": "Yuvakshetra",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 5,
+              "real_trips": 2,
+              "simulated_trips": 3,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 1.69,
+              "p25_delay_min": 0.0,
+              "p75_delay_min": 5.83,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 9,
+              "real_trips": 0,
+              "simulated_trips": 9,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 15.13,
+              "p25_delay_min": -2.39,
+              "p75_delay_min": 39.26,
+              "message": "usually about 15 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 5,
+              "real_trips": 0,
+              "simulated_trips": 5,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 45.8,
+              "p25_delay_min": 9.84,
+              "p75_delay_min": 46.64,
+              "message": "usually about 46 min late at this time (based on simulated trips)"
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        }
+      }
+    },
+    "route_yuvakshetra_nemmara_evng": {
+      "route_name": "Yuvakshetra - Nemmara (Evening)",
+      "stops": {
+        "route_yuvakshetra_nemmara_evng_01_yuvakshetra": {
+          "stop_name": "Yuvakshetra",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 0,
+              "real_trips": 0,
+              "simulated_trips": 0,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_02_kadamkode": {
+          "stop_name": "Kadamkode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 7.22,
+              "p25_delay_min": 1.46,
+              "p75_delay_min": 8.78,
+              "message": "usually about 7 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.67,
+              "p25_delay_min": -0.17,
+              "p75_delay_min": 3.58,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_03_kallingal": {
+          "stop_name": "Kallingal",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 8.0,
+              "p25_delay_min": 1.6,
+              "p75_delay_min": 9.81,
+              "message": "usually about 8 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.84,
+              "p25_delay_min": -0.18,
+              "p75_delay_min": 3.93,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_04_kodumbu": {
+          "stop_name": "Kodumbu",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 8.27,
+              "p25_delay_min": 1.64,
+              "p75_delay_min": 10.23,
+              "message": "usually about 8 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.87,
+              "p25_delay_min": -0.18,
+              "p75_delay_min": 4.01,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_05_stop_4": {
+          "stop_name": "Stop 4",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 8.74,
+              "p25_delay_min": 1.72,
+              "p75_delay_min": 10.89,
+              "message": "usually about 9 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 1.96,
+              "p25_delay_min": -0.19,
+              "p75_delay_min": 4.2,
+              "message": "usually about 2 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_06_kodumbu_stop_3": {
+          "stop_name": "Kodumbu stop 3",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 9.3,
+              "p25_delay_min": 5.68,
+              "p75_delay_min": 11.5,
+              "message": "usually about 9 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.05,
+              "p25_delay_min": -0.41,
+              "p75_delay_min": 4.3,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_07_stop_8": {
+          "stop_name": "Stop 8",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 10.4,
+              "p25_delay_min": 6.34,
+              "p75_delay_min": 12.88,
+              "message": "usually about 10 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.05,
+              "p25_delay_min": -0.46,
+              "p75_delay_min": 4.79,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_08_kallukuttiyaal": {
+          "stop_name": "Kallukuttiyaal",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 10.91,
+              "p25_delay_min": 6.61,
+              "p75_delay_min": 13.53,
+              "message": "usually about 11 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.06,
+              "p25_delay_min": -0.47,
+              "p75_delay_min": 4.98,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_09_athikode": {
+          "stop_name": "Athikode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 11.57,
+              "p25_delay_min": 6.99,
+              "p75_delay_min": 14.38,
+              "message": "usually about 12 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.06,
+              "p25_delay_min": -0.49,
+              "p75_delay_min": 5.24,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_10_athikode_2": {
+          "stop_name": "Athikode 2",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 11.9,
+              "p25_delay_min": 7.14,
+              "p75_delay_min": 14.8,
+              "message": "usually about 12 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.06,
+              "p25_delay_min": -0.5,
+              "p75_delay_min": 5.35,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_11_anikode_chittur": {
+          "stop_name": "Anikode chittur",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 12.73,
+              "p25_delay_min": 7.63,
+              "p75_delay_min": 15.85,
+              "message": "usually about 13 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.07,
+              "p25_delay_min": -0.53,
+              "p75_delay_min": 5.69,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_12_karipode": {
+          "stop_name": "Karipode",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 16.46,
+              "p25_delay_min": 9.96,
+              "p75_delay_min": 20.45,
+              "message": "usually about 16 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.08,
+              "p25_delay_min": -0.7,
+              "p75_delay_min": 7.49,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_13_vadavannur": {
+          "stop_name": "Vadavannur",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 17.57,
+              "p25_delay_min": 10.62,
+              "p75_delay_min": 21.83,
+              "message": "usually about 18 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.08,
+              "p25_delay_min": -0.74,
+              "p75_delay_min": 7.97,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_14_vaidyasala": {
+          "stop_name": "Vaidyasala",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 18.11,
+              "p25_delay_min": 10.91,
+              "p75_delay_min": 22.53,
+              "message": "usually about 18 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.08,
+              "p25_delay_min": -0.76,
+              "p75_delay_min": 8.18,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_15_stop_14": {
+          "stop_name": "Stop 14",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 18.38,
+              "p25_delay_min": 11.04,
+              "p75_delay_min": 22.89,
+              "message": "usually about 18 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.09,
+              "p25_delay_min": -0.77,
+              "p75_delay_min": 8.25,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_16_oottara": {
+          "stop_name": "Oottara",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 18.78,
+              "p25_delay_min": 11.24,
+              "p75_delay_min": 23.41,
+              "message": "usually about 19 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.09,
+              "p25_delay_min": -0.78,
+              "p75_delay_min": 8.39,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_17_mettupalayam": {
+          "stop_name": "Mettupalayam",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 19.13,
+              "p25_delay_min": 11.42,
+              "p75_delay_min": 23.86,
+              "message": "usually about 19 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.09,
+              "p25_delay_min": -0.79,
+              "p75_delay_min": 8.49,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_18_gayatri_hall": {
+          "stop_name": "Gayatri hall",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 19.4,
+              "p25_delay_min": 11.55,
+              "p75_delay_min": 24.24,
+              "message": "usually about 19 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.09,
+              "p25_delay_min": -0.8,
+              "p75_delay_min": 8.57,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_19_kovilamokk": {
+          "stop_name": "Kovilamokk",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 20.72,
+              "p25_delay_min": 12.34,
+              "p75_delay_min": 25.89,
+              "message": "usually about 21 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.1,
+              "p25_delay_min": -0.85,
+              "p75_delay_min": 9.16,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_20_payaloor": {
+          "stop_name": "Payaloor",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 20.91,
+              "p25_delay_min": 12.41,
+              "p75_delay_min": 26.15,
+              "message": "usually about 21 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.1,
+              "p25_delay_min": -0.85,
+              "p75_delay_min": 9.19,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_21_stop_20": {
+          "stop_name": "Stop 20",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 21.58,
+              "p25_delay_min": 9.18,
+              "p75_delay_min": 26.02,
+              "message": "usually about 22 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 4.63,
+              "p25_delay_min": -0.73,
+              "p75_delay_min": 11.53,
+              "message": "usually about 5 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_22_elavancherry": {
+          "stop_name": "Elavancherry",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 22.05,
+              "p25_delay_min": 9.36,
+              "p75_delay_min": 26.59,
+              "message": "usually about 22 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 8,
+              "real_trips": 0,
+              "simulated_trips": 8,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 4.71,
+              "p25_delay_min": -0.74,
+              "p75_delay_min": 11.74,
+              "message": "usually about 5 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_23_nemmara_bus_stop": {
+          "stop_name": "Nemmara bus stop",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 6,
+              "real_trips": 0,
+              "simulated_trips": 6,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 24.23,
+              "p25_delay_min": 10.32,
+              "p75_delay_min": 29.19,
+              "message": "usually about 24 min late at this time (based on simulated trips)"
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": -0.11,
+              "p25_delay_min": -1.02,
+              "p75_delay_min": 14.56,
+              "message": "usually on time at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 5,
+              "real_trips": 1,
+              "simulated_trips": 4,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 43.65,
+              "p25_delay_min": 10.55,
+              "p75_delay_min": 45.32,
+              "message": "usually about 44 min late at this time (based on simulated trips)"
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 1,
+              "real_trips": 0,
+              "simulated_trips": 1,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_24_nemmara_road": {
+          "stop_name": "Nemmara road",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 9,
+              "real_trips": 0,
+              "simulated_trips": 9,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 11.68,
+              "p25_delay_min": -0.64,
+              "p75_delay_min": 31.55,
+              "message": "usually about 12 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 4,
+              "real_trips": 1,
+              "simulated_trips": 3,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 2,
+              "real_trips": 0,
+              "simulated_trips": 2,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        },
+        "route_yuvakshetra_nemmara_evng_25_forest_office": {
+          "stop_name": "Forest office",
+          "bands": {
+            "morning_peak": {
+              "band": "morning_peak",
+              "band_label": "07:00-10:30",
+              "trips": 4,
+              "real_trips": 0,
+              "simulated_trips": 4,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            },
+            "midday": {
+              "band": "midday",
+              "band_label": "10:30-16:00",
+              "trips": 7,
+              "real_trips": 0,
+              "simulated_trips": 7,
+              "enough_data": true,
+              "data_source": "simulated",
+              "median_delay_min": 18.59,
+              "p25_delay_min": 5.22,
+              "p75_delay_min": 32.65,
+              "message": "usually about 19 min late at this time (based on simulated trips)"
+            },
+            "evening_peak": {
+              "band": "evening_peak",
+              "band_label": "16:00-20:00",
+              "trips": 6,
+              "real_trips": 1,
+              "simulated_trips": 5,
+              "enough_data": true,
+              "data_source": "real+simulated",
+              "median_delay_min": 5.51,
+              "p25_delay_min": -0.09,
+              "p75_delay_min": 37.21,
+              "message": "usually about 6 min late at this time (based on simulated trips)"
+            },
+            "off_peak": {
+              "band": "off_peak",
+              "band_label": "20:00-07:00",
+              "trips": 2,
+              "real_trips": 0,
+              "simulated_trips": 2,
+              "enough_data": false,
+              "data_source": null,
+              "median_delay_min": null,
+              "p25_delay_min": null,
+              "p75_delay_min": null,
+              "message": null
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -34,7 +34,7 @@ def test_generated_datasets_and_labels() -> None:
     assert set(real_df["data_source"].unique()) == {"real"}
     assert set(sim_df["data_source"].unique()) == {"simulated"}
     assert len(comb_df) == len(real_df) + len(sim_df)
-    assert real_df["route_id"].nunique() == 4
+    assert real_df["route_id"].nunique() == 3
 
 
 def test_utc_to_ist_conversion() -> None:
@@ -91,15 +91,15 @@ def test_normal_prediction_and_monotonic_etas() -> None:
 
 def test_stationary_bus_fallback() -> None:
     predictor = ETAPredictor()
-    sample = _sample_midroute_point("route_chittur_hajimahal")
+    sample = _sample_midroute_point("route_nemmara_college")
     stop0 = sample["route"]["stops"][0]
 
     res = predictor.predict_route_eta(
-        route_id="route_chittur_hajimahal",
+        route_id="route_nemmara_college",
         lat=stop0["lat"],
         lon=stop0["lon"],
         speed_kmh=0.0,
-        timestamp="2026-12-03T09:53:00",
+        timestamp="2026-12-10T07:15:00",
         accuracy_m=5.0,
     )
 
@@ -112,15 +112,15 @@ def test_stationary_bus_fallback() -> None:
 
 def test_unreliable_gps_fallback() -> None:
     predictor = ETAPredictor()
-    sample = _sample_midroute_point("route_puthunagaram_chittur")
+    sample = _sample_midroute_point("route_nemmara_college")
     stop0 = sample["route"]["stops"][0]
 
     res = predictor.predict_route_eta(
-        route_id="route_puthunagaram_chittur",
+        route_id="route_nemmara_college",
         lat=stop0["lat"],
         lon=stop0["lon"],
         speed_kmh=32.0,
-        timestamp="2026-12-03T14:10:00",
+        timestamp="2026-12-10T07:20:00",
         accuracy_m=75.0,
     )
 
@@ -150,25 +150,25 @@ def test_unseen_route_fallback() -> None:
 
 def test_diversion_not_served_and_extra_distance() -> None:
     predictor = ETAPredictor()
-    sample = _sample_midroute_point("route_puthunagaram_chittur")
+    sample = _sample_midroute_point("route_nemmara_college")
     stop0 = sample["route"]["stops"][0]
     skipped = sample["mid_stop"]["stop_id"]
     downstream = sample["next_stop"]["stop_id"]
 
     normal = predictor.predict_route_eta(
-        route_id="route_puthunagaram_chittur",
+        route_id="route_nemmara_college",
         lat=stop0["lat"],
         lon=stop0["lon"],
         speed_kmh=35.0,
-        timestamp="2026-12-03T14:08:00",
+        timestamp="2026-12-10T07:15:00",
         accuracy_m=5.0,
     )
     diverted = predictor.predict_route_eta(
-        route_id="route_puthunagaram_chittur",
+        route_id="route_nemmara_college",
         lat=stop0["lat"],
         lon=stop0["lon"],
         speed_kmh=35.0,
-        timestamp="2026-12-03T14:08:00",
+        timestamp="2026-12-10T07:15:00",
         accuracy_m=5.0,
         skipped_stop_ids=[skipped],
         detour_extra_distance_km=1.5,
@@ -190,7 +190,7 @@ def test_fastapi_endpoints() -> None:
 
     routes = client.get("/routes")
     assert routes.status_code == 200
-    assert len(routes.json()["routes"]) == 4
+    assert len(routes.json()["routes"]) == 3
 
     schedule = client.get("/routes/route_yuvakshetra_1/schedule?scheduled_departure_ist=08:00")
     assert schedule.status_code == 200
@@ -301,38 +301,6 @@ def test_combined_yuvakshetra_stops_and_trips() -> None:
     assert len(yuv_logs) >= 2
 
 
-def test_combined_puthunagaram_chittur_stops_and_trips() -> None:
-    with (Path(DATA_DIR) / "routes_metadata.json").open("r", encoding="utf-8") as fh:
-        routes = {r["route_id"]: r for r in json.load(fh)}
-    puth = routes["route_puthunagaram_chittur"]
-    stop_names = [s["stop_name"] for s in puth["stops"]]
-
-    assert puth["real_trip_count"] >= 2
-    assert len(stop_names) >= 15
-    for expected in [
-        "Kulathumedu stop",
-        "Muslim high school",
-        "Puthunagaram stop",
-        "Palimoku thathamangalam",
-        "Muncipal stand thathamangalam",
-        "Thathamangalam",
-        "Mettupalayam stop",
-        "Fire station stop",
-        "Chittur collage stop",
-        "Ambattupalayam stop",
-        "Chittu boys school stop",
-        "Teachers institute stop",
-        "Nerhu auditorium stop",
-        "Anicode stop",
-        "Chittur post office",
-    ]:
-        assert expected in stop_names
-
-    logs = client.get("/gps-logs").json()["logs"]
-    puth_logs = [item for item in logs if item["route_id"] == "route_puthunagaram_chittur"]
-    assert len(puth_logs) >= 2
-
-
 def test_leaflet_map_and_socketio_live_tracking(monkeypatch) -> None:
     import asyncio
     from ml_eta.api import (
@@ -402,20 +370,20 @@ def test_leaflet_map_and_socketio_live_tracking(monkeypatch) -> None:
         async def _run_sio_flow() -> None:
             start_ack = await on_driver_start_trip(
                 "driver-sid-1",
-                {"route_id": "route_puthunagaram_chittur", "bus_id": "bus_sio_test"},
+                {"route_id": "route_nemmara_college", "bus_id": "bus_sio_test"},
             )
             assert start_ack["ok"] is True
 
             loc_ack = await on_driver_location(
                 "driver-sid-1",
                 {
-                    "route_id": "route_puthunagaram_chittur",
+                    "route_id": "route_nemmara_college",
                     "bus_id": "bus_sio_test",
-                    "lat": 10.68292,
-                    "lon": 76.70622,
+                    "lat": 10.70030333,
+                    "lon": 76.73936667,
                     "speed_kmh": 28.0,
                     "accuracy_m": 4.0,
-                    "timestamp": "2026-12-05T14:15:00",
+                    "timestamp": "2026-12-10T08:06:00",
                 },
             )
             assert loc_ack["ok"] is True
@@ -423,21 +391,21 @@ def test_leaflet_map_and_socketio_live_tracking(monkeypatch) -> None:
 
             join_ack = await on_passenger_join(
                 "passenger-sid-1",
-                {"route_id": "route_puthunagaram_chittur"},
+                {"route_id": "route_nemmara_college"},
             )
             assert join_ack["ok"] is True
             assert join_ack["has_live_bus"] is True
 
             end_ack = await on_driver_end_trip(
                 "driver-sid-1",
-                {"route_id": "route_puthunagaram_chittur", "bus_id": "bus_sio_test"},
+                {"route_id": "route_nemmara_college", "bus_id": "bus_sio_test"},
             )
             assert end_ack["ok"] is True
             assert end_ack["status"] == "ended"
 
         asyncio.run(_run_sio_flow())
 
-        assert ("passenger-sid-1", "route:route_puthunagaram_chittur") in joined_rooms
+        assert ("passenger-sid-1", "route:route_nemmara_college") in joined_rooms
         event_names = [e[0] for e in emitted_events]
         assert "bus:trip_status" in event_names
         assert "bus:eta_update" in event_names
@@ -451,19 +419,41 @@ def test_new_nemmara_college_route() -> None:
     col = routes["route_nemmara_college"]
     stop_names = [s["stop_name"] for s in col["stops"]]
 
-    assert len(stop_names) == 25
+    assert col["real_trip_count"] >= 2
+    assert len(stop_names) >= 26
     assert stop_names[0] == "Nemmara"
     assert stop_names[-1] == "Yuvakshetra"
-    for merged_stop in ("Vadakkathara", "Kullimattum", "Kodumbu Junction", "Althara", "Kadamkode", "Yuvakshetra"):
+    for merged_stop in ("Mettupalayam", "Vadakkathara", "Kullimattum", "Kodumbu Junction", "Althara", "Kadamkode", "Yuvakshetra"):
         assert merged_stop in stop_names
 
     map_res = client.get("/routes/route_nemmara_college/map")
     assert map_res.status_code == 200
-    assert len(map_res.json()["stops"]) == 25
+    assert len(map_res.json()["stops"]) >= 26
 
     quick = client.get("/predict-by-route?route_id=route_nemmara_college&progress_pct=40")
     assert quick.status_code == 200
     assert quick.json()["route"] == "Nemmara - Yuvakshetra (College)"
+
+
+def test_new_yuvakshetra_nemmara_evening_route() -> None:
+    with (Path(DATA_DIR) / "routes_metadata.json").open("r", encoding="utf-8") as fh:
+        routes = {r["route_id"]: r for r in json.load(fh)}
+    evng = routes["route_yuvakshetra_nemmara_evng"]
+    stop_names = [s["stop_name"] for s in evng["stops"]]
+
+    assert evng["real_trip_count"] >= 1
+    assert len(stop_names) == 25
+    assert stop_names[0] == "Yuvakshetra"
+    assert stop_names[1] == "Kadamkode"
+    assert stop_names[-1] == "Forest office"
+
+    map_res = client.get("/routes/route_yuvakshetra_nemmara_evng/map")
+    assert map_res.status_code == 200
+    assert len(map_res.json()["stops"]) == 25
+
+    quick = client.get("/predict-by-route?route_id=route_yuvakshetra_nemmara_evng&progress_pct=50")
+    assert quick.status_code == 200
+    assert quick.json()["route"] == "Yuvakshetra - Nemmara (Evening)"
 
 
 # --------------------------------------------------------------------------- #

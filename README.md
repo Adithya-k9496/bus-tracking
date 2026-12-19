@@ -33,35 +33,34 @@ Machine Learning Estimated Arrival Time (ETA) microservice, daily GPS log retrai
 | Route | Route ID | Real Trips | Stops | Distance | Avg Speed | Default Departure |
 |---|---|---:|---:|---:|---:|---:|
 | Anicode - Yuvakshetra | `route_yuvakshetra_1` | 2 | 12 | 31.64 km | 34.7 km/h | 08:07 IST |
-| Chittur - Haji Mahal | `route_chittur_hajimahal` | 1 | 9 | 6.20 km | 20.5 km/h | 09:52 IST |
-| Puthunagaram - Chittur | `route_puthunagaram_chittur` | 2 | 15 | 7.89 km | 22.4 km/h | 14:07 IST |
-| Nemmara - Yuvakshetra (College) | `route_nemmara_college` | 1 | 25 | 55.94 km | 30.8 km/h | 07:14 IST |
+| Nemmara - Yuvakshetra (College) | `route_nemmara_college` | 2 | 26 | 55.94 km | 30.8 km/h | 07:14 IST |
+| Yuvakshetra - Nemmara (Evening) | `route_yuvakshetra_nemmara_evng` | 1 | 25 | 55.05 km | 28.6 km/h | 15:36 IST |
 
-**Dataset Size:** `15,168` real samples + `89,154` simulated samples (`104,322` total; `62` training trips / `16` held-out trips). About 85% of the rows are simulated, and every simulated trip is a time-of-day / weekday rescaled copy of a real trip.
+**Dataset Size:** `21,574` real samples + `122,444` simulated samples (`144,018` total; `47` training trips / `12` held-out trips). About 85% of the rows are simulated, and every simulated trip is a time-of-day / weekday rescaled copy of a real trip.
 
 | Evaluation Split (MAE / RMSE, min) | Random Forest | Conventional (current speed) | Conventional (route-avg speed, SRS formula) |
 |---|---|---|---|
-| Held-Out Trips (Overall, **simulated**) | **1.49 / 2.33** | 13.30 / 36.87 | 3.04 / 5.25 |
-| Nearby Stops (`<= 2.0 km`) | **0.36 / 0.56** | 1.52 / 3.60 | 0.55 / 0.86 |
-| Distant Stops (`> 2.0 km`) | **1.79 / 2.60** | 16.42 / 41.42 | 3.69 / 5.88 |
-| Real-Only Leave-One-Route-Out | **2.88 / 6.16** | 12.86 / 51.32 | not computed |
-| Held-Out **Real** Trips (2 trips, 4,108 samples) | 2.26 / 3.46 | 7.69 / 32.06 | **1.30 / 1.70** |
+| Held-Out Trips (Overall, **simulated**) | **2.99 / 5.48** | 21.40 / 58.07 | 3.67 / 6.24 |
+| Nearby Stops (`<= 2.0 km`) | **0.39 / 0.64** | 1.49 / 3.52 | 0.70 / 1.39 |
+| Distant Stops (`> 2.0 km`) | **3.39 / 5.88** | 24.45 / 62.34 | 4.13 / 6.68 |
+| Real-Only Leave-One-Route-Out | **1.75 / 2.50** | 22.81 / 72.95 | not computed |
+| Held-Out **Real** Trips (2 trips, 7,199 samples) | 1.91 / 3.19 | 22.19 / 67.94 | **1.54 / 2.12** |
 
 **How to read these results**
 - The held-out trips in the first three rows are simulated. Only the last row uses real trips.
-- Against the route-average formula (the SRS wording), the Random Forest wins on simulated trips but **loses on the two real held-out trips**. With only two trips this is not conclusive; it means the Random Forest's advantage has not yet been shown on real data.
-- `historical_travel_duration_min` carries 96% of the Random Forest's feature importance. More real trips per route (3 to 5 each) are needed to separate the methods; re-run `python -m ml_eta.retrain_daily` after adding them.
+- Against the route-average formula (the SRS wording), the Random Forest wins on simulated trips (`2.99` vs `3.67` MAE) and slightly trails on the two real held-out trips (`1.91` vs `1.54` MAE). More real trips per route (3 to 5 each) will sharpen this comparison; re-run `python -m ml_eta.retrain_daily` after adding them.
+- `historical_travel_duration_min` carries ~96% (`95.68%`) of the Random Forest's feature importance.
 
 **ETA error margin shown to passengers (MAE by remaining distance):**
 
 | Remaining distance | Random Forest | Conventional |
 |---|---|---|
-| 0 – 1 km | ±0.52 min | ±0.93 min |
-| 1 – 2 km | ±0.97 min | ±2.77 min |
-| 2 – 5 km | ±2.07 min | ±5.34 min |
-| 5 – 10 km | ±3.45 min | ±9.88 min |
-| 10 – 20 km | ±2.87 min | ±20.03 min |
-| 20 km and more | ±5.40 min | ±38.98 min |
+| 0 – 1 km | ±0.32 min | ±0.83 min |
+| 1 – 2 km | ±0.55 min | ±2.75 min |
+| 2 – 5 km | ±0.90 min | ±5.05 min |
+| 5 – 10 km | ±1.73 min | ±10.13 min |
+| 10 – 20 km | ±3.55 min | ±27.81 min |
+| 20 km and more | ±5.99 min | ±51.69 min |
 
 ---
 
@@ -196,7 +195,7 @@ Replay and test tools send `allow_backward: true` to skip the duplicate and late
 Invalid GPS, future-dated points and duplicates are dropped and counted in the reply. Importing the same `trip_id` again merges new points into the same log in `daily_gps_logs/<route_id>/`, and the trip is used the next time `retrain_daily` runs (at least 10 valid points are needed). `source` must be `driver`; passenger estimates are refused with HTTP 400.
 
 ### Punctuality History (SRS 3.9)
-`GET /routes/{route_id}/punctuality` gives a message such as `"usually about 6 min late at this time"` for each stop and time band (`morning_peak`, `midday`, `evening_peak`, `off_peak`). `message` is `null` when fewer than 5 trips exist. Messages built from simulated trips end with `"(based on simulated trips)"`. Currently 90 of 244 stop/time-band combinations have enough trips, none of them from real trips alone.
+`GET /routes/{route_id}/punctuality` gives a message such as `"usually about 6 min late at this time"` for each stop and time band (`morning_peak`, `midday`, `evening_peak`, `off_peak`). `message` is `null` when fewer than 5 trips exist. Messages built from simulated trips end with `"(based on simulated trips)"`. Currently 101 of 252 stop/time-band combinations have enough trips, none of them from real trips alone.
 
 ---
 
@@ -209,8 +208,8 @@ Invalid GPS, future-dated points and duplicates are dropped and counted in the r
 ---
 
 ## Known Limitations
-- **Small real dataset:** 6 real trips on 4 routes; about 85% of training rows are simulated, so accuracy on real traffic is not yet proven.
-- **College log quality:** `20261210-071455 - College.txt` has 14 recording gaps (35.5 min, 33% of the trip) and 12 of its 25 pins were stamped when the signal returned; its stop times and positions are approximate. A re-recording is recommended.
+- **Small real dataset:** 5 real trips across 3 routes (2 Yuvakshetra-bound morning routes + 1 Yuvakshetra-to-Nemmara evening return route); about 85% of training rows are simulated, so more real trips will strengthen evaluation.
+- **GPS gap notes:** `20261210-071455 - College.txt` has 14 recording gaps (35.5 min, 33% of the trip) and 12 of its 25 pins were stamped when the signal returned; `20261215-153619 - Evng.txt` has a 32.2 min GPS dropout between the pinned `Yuvakshetra` start (`15:36 IST`) and `Kadamkode` (`16:11 IST`), plus 8 mid-route gaps (1–11 min). Re-recording continuous tracks is recommended.
 - **Punctuality messages** currently come from simulated or mixed trips and are labelled as such.
 - **Security:** the live endpoints (`/live/location`, `/trips/import`, `/reload-model`) have no authentication. Member 1's backend should be the only caller, and a shared API key should be added before deployment.
 - **Live state** is kept in memory in a single server process.
